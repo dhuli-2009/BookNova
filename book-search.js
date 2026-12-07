@@ -87,8 +87,24 @@ function displayBooks() {
     filteredBooks.forEach(book => {
         const card = document.createElement("article");
         card.className = "book-card";
-        card.addEventListener("click", () => {
-            console.log("Selected Book:", book);
+        card.addEventListener("click", (event) => {
+
+    // Favourite button અથવા Open PDF પર click થાય
+    // તો Screen 6 open નહીં થાય
+    if (event.target.closest("button, a")) {
+        return;
+    }
+
+    const params = new URLSearchParams({
+        title: book.title,
+        category: book.category,
+        pdf: book.pdf,
+        icon: categoryEmojis[book.category] || "📘"
+    });
+
+    window.location.href =
+        `book-details.html?${params.toString()}`;
+
 });
 
         const cover = document.createElement("div");

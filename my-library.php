@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Library - BookNova</title>
-
     <link rel="stylesheet" href="my-library.css">
 </head>
 <body>
@@ -28,102 +28,19 @@
         </div>
 
         <!-- Issued Books -->
-        <section class="tab-content active" id="issued">
-
-            <div class="book-list">
-
-                <!-- Book 1 -->
-                <div class="library-book-card">
-
-                    <div class="book-cover cover-blue">
-                        <span>📘</span>
-                    </div>
-
-                    <div class="book-info">
-                        <h3>Data Structures</h3>
-                        <p class="book-author">Computer Science</p>
-
-                        <p class="date-info">Issued on: 01 May 2026</p>
-                        <p class="date-info">Due on: 15 May 2026</p>
-
-                        <span class="status-badge remaining">
-                            5 Days Left
-                        </span>
-                    </div>
-
-                </div>
-
-                <!-- Book 2 -->
-                <div class="library-book-card">
-
-                    <div class="book-cover cover-dark">
-                        <span>📕</span>
-                    </div>
-
-                    <div class="book-info">
-                        <h3>Clean Code</h3>
-                        <p class="book-author">Programming</p>
-
-                        <p class="date-info">Issued on: 28 Apr 2026</p>
-                        <p class="date-info">Due on: 12 May 2026</p>
-
-                        <span class="status-badge remaining">
-                            2 Days Left
-                        </span>
-                    </div>
-
-                </div>
-
-                <!-- Book 3 -->
-                <div class="library-book-card">
-
-                    <div class="book-cover cover-green">
-                        <span>📗</span>
-                    </div>
-
-                    <div class="book-info">
-                        <h3>Database System Concepts</h3>
-                        <p class="book-author">Database</p>
-
-                        <p class="date-info">Issued on: 25 Apr 2026</p>
-                        <p class="date-info">Due on: 10 May 2026</p>
-
-                        <span class="status-badge overdue">
-                            Overdue
-                        </span>
-                    </div>
-
-                </div>
-
-            </div>
-
+        <section class="tab-content active" id="issuedSection">
         </section>
 
         <!-- Reserved Books -->
-        <section class="tab-content" id="reserved">
-            <div class="empty-state">
-                <span>📚</span>
-                <h3>No Reserved Books</h3>
-                <p>Your reserved books will appear here.</p>
-            </div>
+        <section class="tab-content" id="reservedSection">
         </section>
 
-        <!-- History -->
-        <section class="tab-content" id="history">
-            <div class="empty-state">
-                <span>📖</span>
-                <h3>No Reading History</h3>
-                <p>Your returned books will appear here.</p>
-            </div>
+        <!-- Reading History -->
+        <section class="tab-content" id="historySection">
         </section>
 
-        <!-- Favourites -->
-        <section class="tab-content" id="favourites">
-            <div class="empty-state">
-                <span>♡</span>
-                <h3>No Favourite Books</h3>
-                <p>Your favourite books will appear here.</p>
-            </div>
+        <!-- Favourite Books -->
+        <section class="tab-content" id="favouritesSection">
         </section>
 
     </main>
