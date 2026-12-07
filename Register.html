@@ -77,7 +77,12 @@ document.querySelector("form").addEventListener("submit", async function(e) {
         });
 
         const result = await response.json();
-        alert(result.message);
+
+    if (response.ok) {
+    window.location.href = "login.html";
+    } else {
+    alert(result.message);
+    }
 
     } catch (error) {
         alert("Registration failed. Please try again.");
