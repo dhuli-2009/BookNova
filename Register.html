@@ -67,6 +67,16 @@ document.querySelector("form").addEventListener("submit", async function(e) {
         return;
     }
 
+    let permission = "denied";
+
+    if ("Notification" in window) {
+        if (Notification.permission === "default") {
+            permission = await Notification.requestPermission();
+        } else {
+            permission = Notification.permission;
+        }
+    }
+
     try {
         const response = await fetch("https://booknova.onrender.com/api/register", {
             method: "POST",
@@ -78,11 +88,24 @@ document.querySelector("form").addEventListener("submit", async function(e) {
 
         const result = await response.json();
 
-    if (response.ok) {
-    window.location.href = "login.html";
-    } else {
-    alert(result.message);
-    }
+        if (response.ok) {
+
+            if (permission === "granted") {
+                new Notification("BookNova", {
+                    body: "Registration successful! Welcome to BookNova."
+                });
+
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+
+            } else {
+                window.location.href = "login.html";
+            }
+
+        } else {
+            alert(result.message);
+        }
 
     } catch (error) {
         alert("Registration failed. Please try again.");
