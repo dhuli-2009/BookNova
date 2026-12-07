@@ -103,7 +103,7 @@ function displayBooks() {
     });
 
     window.location.href =
-        `book-details.html?${params.toString()}`;
+    "./book-details.html?" + params.toString();
 
 });
 
