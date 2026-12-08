@@ -20,30 +20,32 @@ const categoryEmojis = {
 
 // Load books from PHP
 
+
 async function loadBooks() {
     try {
-        const response = await fetch("http://localhost/BookNova/get-books.php");
+        const response = await fetch("http://localhost:3001/api/books");
 
         if (!response.ok) {
-            throw new Error("PHP file not found: " + response.status);
+            throw new Error("Failed to load books");
         }
 
-        const result = await response.text();
+        const books = await response.json();
 
-        console.log("PHP Response:", result);
+        allBooks = books.map(book => ({
+            ...book,
+            pdf: book.pdf_path || "",
+            book_id: book.book_id
+        }));
 
-        const books = JSON.parse(result);
-        console.log("first Book Detials:",books[0]);
-
-        allBooks = books;
-        displayBooks();
+        console.log("Books Loaded:", allBooks);
+        
+        displayBooks(allBooks);
 
     } catch (error) {
-        console.error("PHP Connection Error:", error);
-        bookCount.textContent = "Books could not be loaded";
-        bookGrid.innerHTML = "<p>" + error.message + "</p>";
+        console.error("Load Books Error:", error);
     }
 }
+
 
 // Category filter
 categoryButtons.addEventListener("click", function(event) {
