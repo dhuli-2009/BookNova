@@ -86,6 +86,52 @@ app.post("/api/user/lookup", (req, res) => {
     );
 });
 
+// ISSUE BOOK
+app.post("/api/my-library/issue", async (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    try {
+        const [existing] = await promiseDB.query(
+            `SELECT issue_id FROM book_issues
+             WHERE user_id = ? AND book_id = ?
+             AND return_date IS NULL`,
+            [user_id, book_id]
+        );
+
+        if (existing.length > 0) {
+            return res.status(409).json({
+                error: "Book is already issued"
+            });
+        }
+
+        await promiseDB.query(
+            `INSERT INTO book_issues
+             (user_id, book_id, issue_date, due_date, status)
+             VALUES (?, ?, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 14 DAY), 'Issued')`,
+            [user_id, book_id]
+        );
+
+        res.json({
+            success: true,
+            message: "Book issued successfully"
+        });
+
+    } catch (err) {
+        console.log("Issue Book Error:", err.message);
+
+        res.status(500).json({
+            error: err.message
+        });
+    }
+});
+
+
 // GET USER'S MY LIBRARY DATA
 app.get("/api/my-library/:userId", async (req, res) => {
     const userId = Number(req.params.userId);

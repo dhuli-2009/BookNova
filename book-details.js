@@ -26,30 +26,52 @@ document.getElementById("bookIcon").textContent =
 
 // Issue Book
 
-function issueBook() {
-
-    let issuedBooks =
-        JSON.parse(localStorage.getItem("issuedBooks")) || [];
-
-    const alreadyIssued = issuedBooks.some(
-        item => item.title === book.title
+async function issueBook() {
+    const user = JSON.parse(
+        sessionStorage.getItem("booknovaUser") || "{}"
     );
 
-    if (alreadyIssued) {
-        alert("This book is already in your library!");
+    const userId = user.user_id || user.userId;
+
+    if (!userId) {
+        alert("Please login first!");
         return;
     }
 
-    issuedBooks.push(book);
+    if (!book.book_id) {
+        alert("Book ID not found!");
+        return;
+    }
 
-    localStorage.setItem(
-        "issuedBooks",
-        JSON.stringify(issuedBooks)
-    );
+    try {
+        const response = await fetch(
+            "http://localhost:3001/api/my-library/issue",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    book_id: book.book_id
+                })
+            }
+        );
 
-    alert("Book issued successfully! 📚");
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.error || "Unable to issue book");
+            return;
+        }
+
+        alert("Book issued successfully! 📚");
+
+    } catch (error) {
+        console.error("Issue Book Error:", error);
+        alert("Server connection failed!");
+    }
 }
-
 
 // Add Favourite
 
