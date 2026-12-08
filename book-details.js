@@ -165,3 +165,57 @@ async function addFavourite() {
         alert("Server connection failed!");
     }
 }
+// RESERVE BOOK
+async function reserveBook() {
+    try {
+        const user = JSON.parse(sessionStorage.getItem("booknovaUser"));
+
+        if (!user || !user.email) {
+            alert("Please login first!");
+            return;
+        }
+
+        if (!book.book_id) {
+            alert("Book ID not found!");
+            return;
+        }
+
+        // Get MySQL User ID
+        const userResponse = await fetch("http://localhost:3001/api/user/lookup", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email: user.email })
+        });
+
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok) {
+            throw new Error(userData.error || "User not found");
+        }
+
+        // Reserve Book
+        const response = await fetch("http://localhost:3001/api/my-library/reserve", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: userData.user_id,
+                book_id: book.book_id
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Reservation failed");
+        }
+
+        alert("Book reserved successfully! 📚");
+
+    } catch (error) {
+        alert(error.message);
+    }
+}

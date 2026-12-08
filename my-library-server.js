@@ -173,6 +173,49 @@ app.post("/api/my-library/favourite", async (req, res) => {
 });
 
 
+ // RESERVE BOOK
+app.post("/api/my-library/reserve", async (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    try {
+        const [existing] = await promiseDB.query(
+            `SELECT reservation_id FROM book_reservations
+             WHERE user_id = ? AND book_id = ?
+             AND status = 'Reserved'`,
+            [user_id, book_id]
+        );
+
+        if (existing.length > 0) {
+            return res.status(409).json({
+                error: "This book is already reserved!"
+            });
+        }
+
+        await promiseDB.query(
+            `INSERT INTO book_reservations
+             (user_id, book_id, reservation_date, status)
+             VALUES (?, ?, CURDATE(), 'Reserved')`,
+            [user_id, book_id]
+        );
+
+        res.json({
+            success: true,
+            message: "Book reserved successfully!"
+        });
+
+    } catch (err) {
+        console.log("Reserve Book Error:", err.message);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
 
 // GET USER'S MY LIBRARY DATA
 app.get("/api/my-library/:userId", async (req, res) => {
