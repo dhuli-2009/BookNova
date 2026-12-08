@@ -82,6 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // BOOK CARD
     
+
 function createBookCard(book, type) {
 
     const card = document.createElement("div");
@@ -97,13 +98,21 @@ function createBookCard(book, type) {
 
     let details = "";
     let status = "";
+    let returnButton = "";
 
     if (type === "issued") {
         details = `
             <p class="date-info">📅 Issue Date: ${formatDate(book.issue_date)}</p>
             <p class="date-info">📅 Due Date: ${formatDate(book.due_date)}</p>
         `;
+
         status = `<span class="status-badge remaining">Currently Issued</span>`;
+
+        returnButton = `
+            <button class="return-book-btn">
+                ↩ Return Book
+            </button>
+        `;
     }
 
     if (type === "reserved") {
@@ -136,12 +145,55 @@ function createBookCard(book, type) {
             <p class="book-author">By ${author}</p>
             ${details}
             ${status}
+            ${returnButton}
         </div>
     `;
 
+    // Return Book Button Functionality
+    if (type === "issued") {
+        const returnBtn = card.querySelector(".return-book-btn");
+
+        returnBtn.addEventListener("click", async function () {
+
+            if (!confirm("Are you sure you want to return this book?")) {
+                return;
+            }
+
+            try {
+                const userId = await getUserId();
+
+                const response = await fetch(
+                    "http://localhost:3001/api/my-library/return",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            user_id: userId,
+                            book_id: book.book_id
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Return failed");
+                }
+
+                alert("Book returned successfully! 📚");
+
+                loadMyLibrary();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+    }
+
     return card;
 }
-
 
     // DISPLAY BOOKS
     function displayBooks(sectionId, books, type, message) {

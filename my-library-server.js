@@ -215,6 +215,44 @@ app.post("/api/my-library/reserve", async (req, res) => {
     }
 });
 
+// RETURN BOOK
+app.post("/api/my-library/return", async (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    try {
+        const [result] = await promiseDB.query(
+            `UPDATE book_issues
+             SET return_date = CURDATE(),
+                 status = 'Returned'
+             WHERE user_id = ?
+             AND book_id = ?
+             AND return_date IS NULL`,
+            [user_id, book_id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "Issued book not found"
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Book returned successfully!"
+        });
+
+    } catch (err) {
+        console.log("Return Book Error:", err.message);
+        res.status(500).json({ error: err.message });
+    }
+});
+
 
 
 // GET USER'S MY LIBRARY DATA
