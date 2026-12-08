@@ -26,14 +26,13 @@ document.getElementById("bookIcon").textContent =
 
 // Issue Book
 
+
 async function issueBook() {
     const user = JSON.parse(
         sessionStorage.getItem("booknovaUser") || "{}"
     );
 
-    const userId = user.user_id || user.userId;
-
-    if (!userId) {
+    if (!user.email) {
         alert("Please login first!");
         return;
     }
@@ -44,6 +43,28 @@ async function issueBook() {
     }
 
     try {
+        // Get MySQL user ID using email
+        const lookupResponse = await fetch(
+            "http://localhost:3001/api/user/lookup",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: user.email
+                })
+            }
+        );
+
+        const userData = await lookupResponse.json();
+
+        if (!lookupResponse.ok || !userData.user_id) {
+            alert("User not found in database!");
+            return;
+        }
+
+        // Issue book
         const response = await fetch(
             "http://localhost:3001/api/my-library/issue",
             {
@@ -52,7 +73,7 @@ async function issueBook() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    user_id: userId,
+                    user_id: userData.user_id,
                     book_id: book.book_id
                 })
             }
@@ -72,6 +93,7 @@ async function issueBook() {
         alert("Server connection failed!");
     }
 }
+
 
 // Add Favourite
 
