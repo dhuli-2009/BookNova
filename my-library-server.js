@@ -287,14 +287,22 @@ app.get("/api/my-library/:userId", async (req, res) => {
         );
 
         // READING HISTORY
-        const [history] = await promiseDB.query(
-            `SELECT b.*, rh.read_date
-             FROM reading_history rh
-             INNER JOIN books b ON rh.book_id = b.book_id
-             WHERE rh.user_id = ?`,
-            [userId]
-        );
+        // READING HISTORY
+const [history] = await promiseDB.query(
+    `SELECT b.*, bi.return_date AS read_date
+     FROM book_issues bi
+     INNER JOIN books b ON bi.book_id = b.book_id
+     WHERE bi.user_id = ?
+     AND bi.return_date IS NOT NULL
 
+     UNION
+
+     SELECT b.*, rh.read_date
+     FROM reading_history rh
+     INNER JOIN books b ON rh.book_id = b.book_id
+     WHERE rh.user_id = ?`,
+    [userId, userId]
+);
         // FAVOURITE BOOKS
         const [favourites] = await promiseDB.query(
             `SELECT b.*
