@@ -81,59 +81,67 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // BOOK CARD
-    function createBookCard(book, type) {
+    
+function createBookCard(book, type) {
 
-        const card = document.createElement("div");
-        card.className = "book-card";
+    const card = document.createElement("div");
+    card.className = "library-book-card";
 
-        const title = safeText(book.title);
-        const author = safeText(book.author || "Unknown Author");
-        const category = safeText(book.category || "General");
+    const title = safeText(book.title);
+    const author = safeText(book.author || "Unknown Author");
+    const category = safeText(book.category || "General");
 
-        const cover = book.cover_image
-            ? `<img src="${safeText(book.cover_image)}" alt="${title}">`
-            : `<div class="book-placeholder">📚</div>`;
+    const cover = book.cover_image
+        ? `<img src="${safeText(book.cover_image)}" alt="${title}">`
+        : `<span>📚</span>`;
 
-        let details = "";
+    let details = "";
+    let status = "";
 
-        if (type === "issued") {
-            details = `
-                <p>Issue Date: ${formatDate(book.issue_date)}</p>
-                <p>Due Date: ${formatDate(book.due_date)}</p>
-            `;
-        }
-
-        if (type === "reserved") {
-            details = `
-                <p>Reserved: ${formatDate(book.reservation_date)}</p>
-                <p>Status: ${safeText(book.reservation_status)}</p>
-            `;
-        }
-
-        if (type === "history") {
-            details = `
-                <p>Read Date: ${formatDate(book.read_date)}</p>
-            `;
-        }
-
-        if (type === "favourites") {
-            details = `
-                <p>Category: ${category}</p>
-                <p>♥ Favourite</p>
-            `;
-        }
-
-        card.innerHTML = `
-            <div class="book-cover">${cover}</div>
-            <div class="book-info">
-                <h3>${title}</h3>
-                <p>${author}</p>
-                ${details}
-            </div>
+    if (type === "issued") {
+        details = `
+            <p class="date-info">📅 Issue Date: ${formatDate(book.issue_date)}</p>
+            <p class="date-info">📅 Due Date: ${formatDate(book.due_date)}</p>
         `;
-
-        return card;
+        status = `<span class="status-badge remaining">Currently Issued</span>`;
     }
+
+    if (type === "reserved") {
+        details = `
+            <p class="date-info">📅 Reserved: ${formatDate(book.reservation_date)}</p>
+            <p class="date-info">Status: ${safeText(book.reservation_status || "Reserved")}</p>
+        `;
+    }
+
+    if (type === "history") {
+        details = `
+            <p class="date-info">📅 Read Date: ${formatDate(book.read_date)}</p>
+        `;
+    }
+
+    if (type === "favourites") {
+        details = `
+            <p class="date-info">Category: ${category}</p>
+            <p class="date-info">❤️ Favourite Book</p>
+        `;
+    }
+
+    card.innerHTML = `
+        <div class="book-cover cover-blue">
+            ${cover}
+        </div>
+
+        <div class="book-info">
+            <h3>${title}</h3>
+            <p class="book-author">By ${author}</p>
+            ${details}
+            ${status}
+        </div>
+    `;
+
+    return card;
+}
+
 
     // DISPLAY BOOKS
     function displayBooks(sectionId, books, type, message) {
