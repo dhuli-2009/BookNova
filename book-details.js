@@ -2,13 +2,14 @@
 const params = new URLSearchParams(window.location.search);
 
 const book = {
+    book_id: params.get("book_id"),
     title: params.get("title") || "Dracula",
     author: params.get("author") || "Bram Stoker",
     category: params.get("category") || "Horror & Fiction",
     icon: params.get("icon") || "🧛",
-    file: params.get("file") || ""
+    file: params.get("pdf") || ""
 };
-
+    console.log("Selected Book ID:", book.book_id);
 // Display book details
 
 document.getElementById("bookTitle").textContent = book.title;

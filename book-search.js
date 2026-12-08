@@ -96,12 +96,13 @@ function displayBooks() {
     }
 
     const params = new URLSearchParams({
-        title: book.title,
-        category: book.category,
-        pdf: book.pdf,
-        icon: categoryEmojis[book.category] || "📘"
-    });
-
+    book_id: book.book_id,
+    title: book.title,
+    author: book.author || "Unknown Author",
+    category: book.category,
+    pdf: book.pdf,
+    icon: categoryEmojis[book.category] || "📘"
+});
     window.location.href =
     "./book-details.html?" + params.toString();
 
