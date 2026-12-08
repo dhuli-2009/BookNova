@@ -172,6 +172,41 @@ app.post("/api/my-library/favourite", async (req, res) => {
     }
 });
 
+// REMOVE BOOK FROM FAVOURITES
+app.delete("/api/my-library/favourite", async (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    try {
+        const [result] = await promiseDB.query(
+            `DELETE FROM favorites
+             WHERE user_id = ? AND book_id = ?`,
+            [user_id, book_id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "Favourite book not found"
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Book removed from favourites!"
+        });
+
+    } catch (err) {
+        console.log("Remove Favourite Error:", err.message);
+        res.status(500).json({
+            error: err.message
+        });
+    }
+});
 
  // RESERVE BOOK
 app.post("/api/my-library/reserve", async (req, res) => {
@@ -286,7 +321,6 @@ app.get("/api/my-library/:userId", async (req, res) => {
             [userId]
         );
 
-        // READING HISTORY
         // READING HISTORY
 const [history] = await promiseDB.query(
     `SELECT b.*, bi.return_date AS read_date
