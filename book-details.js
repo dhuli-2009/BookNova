@@ -97,26 +97,71 @@ async function issueBook() {
 
 // Add Favourite
 
-function addFavourite() {
 
-    let favouriteBooks =
-        JSON.parse(localStorage.getItem("favouriteBooks")) || [];
+async function addFavourite() {
 
-    const alreadyFavourite = favouriteBooks.some(
-        item => item.title === book.title
+    const user = JSON.parse(
+        sessionStorage.getItem("booknovaUser") || "{}"
     );
 
-    if (alreadyFavourite) {
-        alert("This book is already in your favourites!");
+    if (!user.email) {
+        alert("Please login first!");
         return;
     }
 
-    favouriteBooks.push(book);
+    if (!book.book_id) {
+        alert("Book ID not found!");
+        return;
+    }
 
-    localStorage.setItem(
-        "favouriteBooks",
-        JSON.stringify(favouriteBooks)
-    );
+    try {
+        // Get MySQL User ID
+        const lookupResponse = await fetch(
+            "http://localhost:3001/api/user/lookup",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: user.email
+                })
+            }
+        );
 
-    alert("Added to favourites! ❤️");
+        const userData = await lookupResponse.json();
+
+        if (!lookupResponse.ok || !userData.user_id) {
+            alert("User not found in database!");
+            return;
+        }
+
+        // Add Favourite to Database
+        const response = await fetch(
+            "http://localhost:3001/api/my-library/favourite",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: userData.user_id,
+                    book_id: book.book_id
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.error || "Unable to add favourite");
+            return;
+        }
+
+        alert("Added to favourites! ❤️");
+
+    } catch (error) {
+        console.error("Favourite Error:", error);
+        alert("Server connection failed!");
+    }
 }

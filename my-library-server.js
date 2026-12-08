@@ -132,6 +132,48 @@ app.post("/api/my-library/issue", async (req, res) => {
 });
 
 
+// ADD BOOK TO FAVOURITES
+app.post("/api/my-library/favourite", async (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    try {
+        const [existing] = await promiseDB.query(
+            `SELECT favorite_id FROM favorites
+             WHERE user_id = ? AND book_id = ?`,
+            [user_id, book_id]
+        );
+
+        if (existing.length > 0) {
+            return res.status(409).json({
+                error: "This book is already in your favourites!"
+            });
+        }
+
+        await promiseDB.query(
+            `INSERT INTO favorites (user_id, book_id)
+             VALUES (?, ?)`,
+            [user_id, book_id]
+        );
+
+        res.json({
+            success: true,
+            message: "Book added to favourites!"
+        });
+
+    } catch (err) {
+        console.log("Favourite Error:", err.message);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+
 // GET USER'S MY LIBRARY DATA
 app.get("/api/my-library/:userId", async (req, res) => {
     const userId = Number(req.params.userId);
