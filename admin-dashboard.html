@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BookNova - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="admin-dashboard.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span>BookNova</span>
+            </div>
+
+            <p class="sidebar-title">ADMIN PANEL</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="#" class="active">🏠 Dashboard</a>
+                <a href="#">📚 Books</a>
+                <a href="#">👨‍🎓 Students</a>
+                <a href="#">📖 Issue Books</a>
+                <a href="#">↩ Return Books</a>
+                <a href="#">💰 Fine Management</a>
+                <a href="#">📊 Reports</a>
+                <a href="#">🔔 Notifications</a>
+                <a href="#">⚙️ Settings</a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="#" id="logoutBtn">🚪 Logout</a>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="topbar">
+
+                <div class="welcome-section">
+                    <h1>Admin Dashboard</h1>
+                    <p>Welcome back, Admin 👋</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="profile-icon">A</div>
+                    <span>Admin</span>
+                </div>
+
+            </header>
+
+
+            <!-- Dashboard Cards -->
+            <section class="dashboard-cards">
+
+                <!-- Total Books -->
+                <div class="card">
+                    <div class="card-icon blue">📚</div>
+                    <div class="card-info">
+                        <p>Total Books</p>
+                        <h2 id="totalBooks">350</h2>
+                    </div>
+                </div>
+
+                <!-- Total Students -->
+                <div class="card">
+                    <div class="card-icon cyan">👨‍🎓</div>
+                    <div class="card-info">
+                        <p>Total Students</p>
+                        <h2 id="totalStudents">120</h2>
+                    </div>
+                </div>
+
+                <!-- Issued Books -->
+                <div class="card">
+                    <div class="card-icon purple">📖</div>
+                    <div class="card-info">
+                        <p>Issued Books</p>
+                        <h2 id="issuedBooks">45</h2>
+                    </div>
+                </div>
+
+                <!-- Fine Collected -->
+                <div class="card">
+                    <div class="card-icon yellow">💰</div>
+                    <div class="card-info">
+                        <p>Fine Collected</p>
+                        <h2 id="fineCollected">₹5,600</h2>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Recent Activities -->
+            <section class="recent-activities">
+
+                <div class="section-header">
+                    <h2>Recent Activities</h2>
+                    <a href="#">View All</a>
+                </div>
+
+
+                <div class="activity-list">
+
+                    <!-- Activity 1 -->
+                    <div class="activity">
+                        <div class="activity-icon">📕</div>
+
+                        <div class="activity-details">
+                            <p>
+                                <strong>Data Structures</strong>
+                                issued to Jay Patel
+                            </p>
+
+                            <small>Recently</small>
+                        </div>
+                    </div>
+
+
+                    <!-- Activity 2 -->
+                    <div class="activity">
+                        <div class="activity-icon">📗</div>
+
+                        <div class="activity-details">
+                            <p>
+                                <strong>Clean Code</strong>
+                                returned by Mehul Shah
+                            </p>
+
+                            <small>2 hours ago</small>
+                        </div>
+                    </div>
+
+
+                    <!-- Activity 3 -->
+                    <div class="activity">
+                        <div class="activity-icon">📘</div>
+
+                        <div class="activity-details">
+                            <p>
+                                <strong>AI Basics</strong>
+                                added to library
+                            </p>
+
+                            <small>Today</small>
+                        </div>
+                    </div>
+
+
+                    <!-- Activity 4 -->
+                    <div class="activity">
+                        <div class="activity-icon">💰</div>
+
+                        <div class="activity-details">
+                            <p>
+                                <strong>Fine Payment</strong>
+                                received from student
+                            </p>
+
+                            <small>Today</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Dashboard Footer -->
+            <footer class="dashboard-footer">
+                <p>© 2026 BookNova | Smart Library Management System</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script src="admin-dashboard.js"></script>
+
+</body>
+</html>

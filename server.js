@@ -131,10 +131,121 @@ app.post("/api/login", async(req, res) => {
         });
     });
 });
+// Issue Book API
+app.post("/api/issue-book", (req, res) => {
+    const { user_id, book_id } = req.body;
 
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            message: "User ID and Book ID are required"
+        });
+    }
 
+    // Check if book is already issued
+    const checkSql = `
+        SELECT issue_id FROM book_issues
+        WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'issued'
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, result) => {
+
+        if (err) {
+            console.error(err);
+            return res.status(500).json({
+                message: "Database error"
+            });
+        }
+
+        if (result.length > 0) {
+            return res.status(400).json({
+                message: "Book is already issued"
+            });
+        }
+
+        // Insert book issue record
+        const sql = `
+            INSERT INTO book_issues
+            (user_id, book_id, issue_date, due_date, status)
+            VALUES (
+                ?, ?,
+                CURDATE(),
+                DATE_ADD(CURDATE(), INTERVAL 14 DAY),
+                'issued'
+            )
+        `;
+
+        db.query(sql, [user_id, book_id], (err, result) => {
+
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    message: "Failed to issue book"
+                });
+            }
+
+            res.json({
+                message: "Book issued successfully!"
+            });
+        });
+    });
+});
+// Add Favourite API
+app.post("/api/favourite", (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            message: "User ID and Book ID are required"
+        });
+    }
+
+    // Check if book is already favourite
+    const checkSql = `
+        SELECT favorite_id FROM favorites
+        WHERE user_id = ?
+        AND book_id = ?
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, result) => {
+
+        if (err) {
+            console.error(err);
+            return res.status(500).json({
+                message: "Database error"
+            });
+        }
+
+        if (result.length > 0) {
+            return res.status(400).json({
+                message: "Book is already in favourites"
+            });
+        }
+
+        // Insert favourite book
+        const sql = `
+            INSERT INTO favorites (user_id, book_id)
+            VALUES (?, ?)
+        `;
+
+        db.query(sql, [user_id, book_id], (err, result) => {
+
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    message: "Failed to add favourite"
+                });
+            }
+
+            res.json({
+                message: "Added to favourites successfully! ❤️"
+            });
+        });
+    });
+});
 
 
 app.listen(PORT, () => {
     console.log(`BookNova server running on http://localhost:${PORT}`);
-});
+}); 
