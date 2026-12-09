@@ -754,13 +754,9 @@ document.querySelectorAll(".nav-item").forEach(button => {
     }
 
     if (page === "library") {
-      mode = "favorites";
-      searchInput.value = "";
-      renderBooks();
-      $("booksSection").scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-
+    window.location.href = "./my-library.html";
+    return;
+}
    if (page === "profile") {
     window.location.href = "./profile.html";
     return;
