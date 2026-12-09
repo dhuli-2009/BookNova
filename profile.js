@@ -385,16 +385,34 @@ document.getElementById("readingAchievement").textContent = achievement;
     }
 
     // Profile Photo
-    if (user.photo && userAvatar) {
-        userAvatar.innerHTML = "";
+    
+    // USER PROFILE AVATAR
+    if (userAvatar) {
+        const displayName = user.full_name || user.name || "User";
+        const firstLetter = displayName.trim().charAt(0).toUpperCase() || "U";
 
+    // Default: Show user's first letter
+    userAvatar.textContent = firstLetter;
+
+    // Show profile photo if available
+    if (user.photo) {
         const img = document.createElement("img");
+
         img.src = user.photo;
         img.alt = "Profile Photo";
         img.className = "profile-photo";
 
+        // If photo fails, show first letter
+        img.onerror = function () {
+            this.remove();
+            userAvatar.textContent = firstLetter;
+        };
+
+        userAvatar.innerHTML = "";
         userAvatar.appendChild(img);
     }
+}
+
 
     // =========================
     // PROFILE MENU
