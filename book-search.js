@@ -268,7 +268,6 @@ viewAllBtn.addEventListener("click", () => {
 });
 
 // START
-// START
 document.addEventListener("DOMContentLoaded", () => {
     loadBooks();
 });
