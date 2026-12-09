@@ -172,84 +172,59 @@ function displayBooks() {
 
         // ADD TO DATABASE FAVOURITES
         favorite.addEventListener("click", async function(event) {
+    event.stopPropagation();
 
-            event.stopPropagation();
+    try {
+        const user = JSON.parse(sessionStorage.getItem("booknovaUser"));
 
-            try {
-                const user = JSON.parse(
-                    sessionStorage.getItem("booknovaUser")
-                );
+        if (!user || !user.email) {
+            alert("Please login first!");
+            return;
+        }
 
-                if (!user || !user.email) {
-                    alert("Please login first!");
-                    return;
-                }
-
-                if (!book.book_id) {
-                    alert("Book ID not found!");
-                    return;
-                }
-
-                const userResponse = await fetch(
-                    `${API}/api/user/lookup`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            email: user.email
-                        })
-                    }
-                );
-
-                const userData = await userResponse.json();
-
-                if (!userResponse.ok) {
-                    throw new Error(
-                        userData.error || "User not found"
-                    );
-                }
-
-                const response = await fetch(
-                    `${API}/api/my-library/favourite`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            user_id: userData.user_id,
-                            book_id: book.book_id
-                        })
-                    }
-                );
-
-                const result = await response.json();
-
-                if (response.status === 409) {
-                    favorite.classList.add("active");
-                    favorite.textContent = "♥";
-                    alert("This book is already in your favourites!");
-                    return;
-                }
-
-                if (!response.ok) {
-                    throw new Error(
-                        result.error || "Failed to add favourite"
-                    );
-                }
-
-                favorite.classList.add("active");
-                favorite.textContent = "♥";
-
-                alert("Book added to My Library Favourites! ❤️");
-
-            } catch (error) {
-                alert(error.message);
-            }
+        const userResponse = await fetch(`${API}/api/user/lookup`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({email: user.email})
         });
 
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok) {
+            throw new Error(userData.error || "User not found");
+        }
+
+        const isFavourite = favorite.classList.contains("active");
+
+        const response = await fetch(`${API}/api/my-library/favourite`, {
+            method: isFavourite ? "DELETE" : "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                user_id: userData.user_id,
+                book_id: book.book_id
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Favourite action failed");
+        }
+
+        if (isFavourite) {
+            favorite.classList.remove("active");
+            favorite.textContent = "♡";
+            alert("Book removed from Favourites!");
+        } else {
+            favorite.classList.add("active");
+            favorite.textContent = "♥";
+            alert("Book added to Favourites! ❤️");
+        }
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
         // OPEN PDF BUTTON
         const openPDF = document.createElement("a");
         openPDF.className = "open-pdf";
@@ -293,4 +268,7 @@ viewAllBtn.addEventListener("click", () => {
 });
 
 // START
-loadBooks();
+// START
+document.addEventListener("DOMContentLoaded", () => {
+    loadBooks();
+});
