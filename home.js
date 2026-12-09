@@ -151,75 +151,45 @@ const driveBooks = rawBooks.map(([driveId, category, number]) => ({
   source: "drive"
 }));
 
+// ========================================
+// FIREBASE GOOGLE LOGIN USER DETAILS
+// DO NOT CHANGE YOUR LOGIN CODE
+// ========================================
 
-/* =====================================
-   LOAD GOOGLE USER PROFILE
-===================================== */
+try {
 
-function loadHomeUserProfile() {
+  const user = JSON.parse(
+    sessionStorage.getItem("booknovaUser") || "null"
+  );
 
-    let user = {};
+  if (user) {
 
-    try {
-        user = JSON.parse(
-            sessionStorage.getItem("booknovaUser") || "{}"
-        ) || {};
-    } catch (error) {
-        console.error("User data error:", error);
-    }
+    const name = user.name || user.email || "Reader";
 
-    const profileBtn = document.getElementById("profileBtn");
-    const userName = document.getElementById("userName");
+    $("userName").textContent = name.split(" ")[0];
 
-    if (!profileBtn) return;
+    if (user.photo) {
 
-    const name =
-        user.full_name ||
-        user.name ||
-        user.displayName ||
-        user.email ||
-        "User";
+      const img = document.createElement("img");
 
-    const photo =
-        user.photo ||
-        user.photoURL ||
-        user.picture ||
-        "";
+      img.src = user.photo;
+      img.alt = "Profile photo";
 
-    // Show user's name
-    if (userName) {
-        userName.textContent = name.split(" ")[0];
-    }
-
-    // Show profile photo or first letter
-    profileBtn.replaceChildren();
-
-    if (photo) {
-        const img = document.createElement("img");
-
-        img.src = photo;
-        img.alt = "User Profile";
-
-        img.onerror = function () {
-            profileBtn.textContent = name.charAt(0).toUpperCase();
-        };
-
-        profileBtn.appendChild(img);
+      $("avatar").replaceChildren(img);
 
     } else {
-        profileBtn.textContent =
-            name.charAt(0).toUpperCase();
+
+      $("avatar").textContent =
+        name.charAt(0).toUpperCase();
+
     }
+  }
+
+} catch (error) {
+
+  console.warn("Unable to load user details:", error);
+
 }
-
-loadHomeUserProfile();
-
-
-// TOP PROFILE BUTTON
-document.getElementById("profileBtn")?.addEventListener("click", function () {
-    window.location.href = "profile.html";
-});
-
 
 // ========================================
 // INDEXED DB STORAGE
@@ -797,43 +767,36 @@ document.querySelectorAll(".shortcut").forEach(button => {
 // BOTTOM NAVIGATION
 // ========================================
 
-
-/* =====================================
-   BOTTOM NAVIGATION
-===================================== */
-
 document.querySelectorAll(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
 
-    button.addEventListener("click", function () {
+    const page = button.dataset.page;
 
-        const page = this.dataset.page;
+    if (page === "search") {
+      window.location.href = "./book-search.html";
+      return;
+    }
 
-        if (page === "profile") {
-            window.location.href = "profile.html";
-        }
+    if (page === "home") {
+      window.location.href = "./home.html";
+      return;
+    }
 
-        else if (page === "search") {
-            window.location.href = "book-search.html";
-        }
+    if (page === "library") {
+      mode = "favorites";
+      searchInput.value = "";
+      renderBooks();
+      $("booksSection").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
 
-        else if (page === "home") {
-            window.location.href = "home.html";
-        }
+    if (page === "profile") {
+      showToast("Profile button clicked.");
+      return;
+    }
 
-        else if (page === "library") {
-            mode = "favorites";
-            searchInput.value = "";
-            renderBooks();
-
-            $("booksSection").scrollIntoView({
-                behavior: "smooth"
-            });
-        }
-
-    });
-
+  });
 });
-
 
 // ========================================
 // INITIALIZE DASHBOARD
