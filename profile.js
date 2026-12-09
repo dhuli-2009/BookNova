@@ -193,6 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             const history = Array.isArray(data.history) ? data.history : [];
+            console.log("Reading History Data:", history);
             const issued = Array.isArray(data.issued) ? data.issued : [];
 
             const booksRead = history.length;
