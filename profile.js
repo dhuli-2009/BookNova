@@ -202,6 +202,52 @@ document.addEventListener("DOMContentLoaded", function () {
             const currentlyReading = issued.length;
             const booksIssued = booksRead + currentlyReading;
 
+// MONTHLY READING GOAL
+const monthlyGoal = 10;
+
+const today = new Date();
+
+const booksReadThisMonth = history.filter(book => {
+    if (!book.read_date) return false;
+
+    const readDate = new Date(book.read_date);
+
+    return (
+        readDate.getMonth() === today.getMonth() &&
+        readDate.getFullYear() === today.getFullYear()
+    );
+}).length;
+
+const remainingBooks = Math.max(0, monthlyGoal - booksReadThisMonth);
+
+const monthlyProgress = Math.min(
+    100,
+    Math.round((booksReadThisMonth / monthlyGoal) * 100)
+);
+
+document.getElementById("readingGoalText").textContent =
+    `${booksReadThisMonth} / ${monthlyGoal} Books Completed`;
+
+document.getElementById("remainingBooks").textContent =
+    `${remainingBooks} Books Remaining`;
+
+document.getElementById("monthlyGoalFill").style.width =
+    monthlyProgress + "%";
+
+// ACHIEVEMENT
+let achievement = "Start reading to unlock your achievement!";
+
+if (booksReadThisMonth >= 10) {
+    achievement = "🏆 Reading Champion – Monthly Goal Completed!";
+} else if (booksReadThisMonth >= 5) {
+    achievement = "🌟 Book Lover – 5 Books Completed!";
+} else if (booksReadThisMonth >= 1) {
+    achievement = "📖 Active Reader – Keep it up!";
+}
+
+document.getElementById("readingAchievement").textContent = achievement;
+
+
             const progress = booksIssued > 0
                 ? Math.round((booksRead / booksIssued) * 100)
                 : 0;
