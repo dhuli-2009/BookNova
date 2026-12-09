@@ -359,7 +359,7 @@ function coverFor(book) {
 }
 
 // ========================================
-// OPEN PDF
+// OPEN PDF - GOOGLE DRIVE FIX
 // ========================================
 
 function openBook(book) {
@@ -371,9 +371,7 @@ function openBook(book) {
     const newWindow = window.open(url, "_blank");
 
     if (!newWindow) {
-
       showToast("Please allow pop-ups to open the PDF.");
-
     }
 
     setTimeout(() => {
@@ -382,15 +380,23 @@ function openBook(book) {
 
   } else if (book.driveId) {
 
-    window.open(
-      `https://drive.google.com/file/d/${encodeURIComponent(book.driveId)}/preview`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    const pdfUrl =
+      `https://drive.google.com/uc?export=download&id=${encodeURIComponent(book.driveId)}`;
+
+    const newWindow = window.open(pdfUrl, "_blank");
+
+    if (!newWindow) {
+      showToast("Please allow pop-ups to open the PDF.");
+    }
+
+  } else {
+
+    showToast("PDF file not found.");
 
   }
 
 }
+
 
 // ========================================
 // FAVOURITE BOOKS
