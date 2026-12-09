@@ -311,51 +311,22 @@ function allBooks() {
 
 function coverFor(book) {
 
-  const wrap = document.createElement("div");
+    const wrap = document.createElement("div");
+    wrap.className = "cover-wrap";
 
-  wrap.className = "cover-wrap";
+    const fallback = document.createElement("div");
+    fallback.className = "cover-fallback";
 
-  const fallback = document.createElement("div");
+    const emoji = document.createElement("span");
+    emoji.className = "cover-emoji";
 
-  fallback.className = "cover-fallback";
+    // Category wise emoji
+    emoji.textContent = CATS[book.category] || "📘";
 
-  const emoji = document.createElement("span");
+    fallback.append(emoji);
+    wrap.append(fallback);
 
-  emoji.className = "cover-emoji";
-  emoji.textContent = book.icon || "📘";
-
-  const title = document.createElement("strong");
-
-  title.textContent = book.title;
-
-  const category = document.createElement("small");
-
-  category.textContent = book.category;
-
-  fallback.append(emoji, title, category);
-
-  wrap.append(fallback);
-
-  // Google Drive book cover thumbnail
-
-  if (book.driveId) {
-
-    const img = document.createElement("img");
-
-    img.alt = book.title + " cover";
-    img.loading = "lazy";
-
-    img.src =
-      `https://drive.google.com/thumbnail?id=${encodeURIComponent(book.driveId)}&sz=w500`;
-
-    img.onerror = () => img.remove();
-
-    wrap.append(img);
-
-  }
-
-  return wrap;
-
+    return wrap;
 }
 
 // ========================================
