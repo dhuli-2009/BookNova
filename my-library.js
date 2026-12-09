@@ -81,59 +81,119 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // BOOK CARD
-    function createBookCard(book, type) {
+    
 
-        const card = document.createElement("div");
-        card.className = "book-card";
+function createBookCard(book, type) {
 
-        const title = safeText(book.title);
-        const author = safeText(book.author || "Unknown Author");
-        const category = safeText(book.category || "General");
+    const card = document.createElement("div");
+    card.className = "library-book-card";
 
-        const cover = book.cover_image
-            ? `<img src="${safeText(book.cover_image)}" alt="${title}">`
-            : `<div class="book-placeholder">📚</div>`;
+    const title = safeText(book.title);
+    const author = safeText(book.author || "Unknown Author");
+    const category = safeText(book.category || "General");
 
-        let details = "";
+    const cover = book.cover_image
+        ? `<img src="${safeText(book.cover_image)}" alt="${title}">`
+        : `<span>📚</span>`;
 
-        if (type === "issued") {
-            details = `
-                <p>Issue Date: ${formatDate(book.issue_date)}</p>
-                <p>Due Date: ${formatDate(book.due_date)}</p>
-            `;
-        }
+    let details = "";
+    let status = "";
+    let returnButton = "";
 
-        if (type === "reserved") {
-            details = `
-                <p>Reserved: ${formatDate(book.reservation_date)}</p>
-                <p>Status: ${safeText(book.reservation_status)}</p>
-            `;
-        }
-
-        if (type === "history") {
-            details = `
-                <p>Read Date: ${formatDate(book.read_date)}</p>
-            `;
-        }
-
-        if (type === "favourites") {
-            details = `
-                <p>Category: ${category}</p>
-                <p>♥ Favourite</p>
-            `;
-        }
-
-        card.innerHTML = `
-            <div class="book-cover">${cover}</div>
-            <div class="book-info">
-                <h3>${title}</h3>
-                <p>${author}</p>
-                ${details}
-            </div>
+    if (type === "issued") {
+        details = `
+            <p class="date-info">📅 Issue Date: ${formatDate(book.issue_date)}</p>
+            <p class="date-info">📅 Due Date: ${formatDate(book.due_date)}</p>
         `;
 
-        return card;
+        status = `<span class="status-badge remaining">Currently Issued</span>`;
+
+        returnButton = `
+            <button class="return-book-btn">
+                ↩ Return Book
+            </button>
+        `;
     }
+
+    if (type === "reserved") {
+        details = `
+            <p class="date-info">📅 Reserved: ${formatDate(book.reservation_date)}</p>
+            <p class="date-info">Status: ${safeText(book.reservation_status || "Reserved")}</p>
+        `;
+    }
+
+    if (type === "history") {
+        details = `
+            <p class="date-info">📅 Read Date: ${formatDate(book.read_date)}</p>
+        `;
+    }
+
+    if (type === "favourites") {
+        details = `
+            <p class="date-info">Category: ${category}</p>
+            <p class="date-info">❤️ Favourite Book</p>
+        `;
+    }
+
+    card.innerHTML = `
+        <div class="book-cover cover-blue">
+            ${cover}
+        </div>
+
+        <div class="book-info">
+            <h3>${title}</h3>
+            <p class="book-author">By ${author}</p>
+            ${details}
+            ${status}
+            ${returnButton}
+        </div>
+    `;
+
+    // Return Book Button Functionality
+    if (type === "issued") {
+        const returnBtn = card.querySelector(".return-book-btn");
+
+        returnBtn.addEventListener("click", async function () {
+
+            if (!confirm("Are you sure you want to return this book?")) {
+                return;
+            }
+
+            try {
+                const userId = await getUserId();
+
+                const response = await fetch(
+                    "http://localhost:3001/api/my-library/return",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            user_id: userId,
+                            book_id: book.book_id
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Return failed");
+                }
+
+                alert("Book returned successfully! 📚");
+
+                loadMyLibrary();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+    }
+
+    return card;
+}
 
     // DISPLAY BOOKS
     function displayBooks(sectionId, books, type, message) {
