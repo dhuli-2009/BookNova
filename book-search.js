@@ -10,6 +10,8 @@ const viewAllBtn = document.getElementById("viewAllBtn");
 let allBooks = [];
 let selectedCategory = "All Books";
 
+const API = "http://localhost:3001";
+
 const categoryEmojis = {
     "Food & Drinks": "🍹",
     "Love Story": "❤️",
@@ -18,33 +20,33 @@ const categoryEmojis = {
     "Horror": "👻"
 };
 
-// Load books from PHP
-
+// LOAD BOOKS
 async function loadBooks() {
     try {
-        const response = await fetch("http://localhost/BookNova/get-books.php");
+        const response = await fetch(`${API}/api/books`);
 
         if (!response.ok) {
-            throw new Error("PHP file not found: " + response.status);
+            throw new Error("Failed to load books");
         }
 
-        const result = await response.text();
+        const books = await response.json();
 
-        console.log("PHP Response:", result);
+        allBooks = books.map(book => ({
+            ...book,
+            pdf: book.pdf_path || "",
+            book_id: book.book_id
+        }));
 
-        const books = JSON.parse(result);
+        console.log("Books Loaded:", allBooks);
 
-        allBooks = books;
         displayBooks();
 
     } catch (error) {
-        console.error("PHP Connection Error:", error);
-        bookCount.textContent = "Books could not be loaded";
-        bookGrid.innerHTML = "<p>" + error.message + "</p>";
+        console.error("Load Books Error:", error);
     }
 }
 
-// Category filter
+// CATEGORY FILTER
 categoryButtons.addEventListener("click", function(event) {
     const button = event.target.closest("button[data-category]");
 
@@ -59,34 +61,57 @@ categoryButtons.addEventListener("click", function(event) {
     displayBooks();
 });
 
-// Display book cards
+// DISPLAY BOOKS
 function displayBooks() {
+
     const searchText = searchInput.value.toLowerCase().trim();
 
     const filteredBooks = allBooks.filter(book => {
+
         const categoryMatch =
             selectedCategory === "All Books" ||
             book.category === selectedCategory;
 
         const searchMatch =
-            book.title.toLowerCase().includes(searchText) ||
-            book.category.toLowerCase().includes(searchText);
+            (book.title || "").toLowerCase().includes(searchText) ||
+            (book.category || "").toLowerCase().includes(searchText);
 
         return categoryMatch && searchMatch;
     });
 
     bookGrid.innerHTML = "";
 
-    bookCount.textContent =
-        `${filteredBooks.length} books shown`;
+    bookCount.textContent = `${filteredBooks.length} books shown`;
 
     noBooks.style.display =
         filteredBooks.length === 0 ? "block" : "none";
 
     filteredBooks.forEach(book => {
+
         const card = document.createElement("article");
         card.className = "book-card";
 
+        // OPEN BOOK DETAILS
+        card.addEventListener("click", (event) => {
+
+            if (event.target.closest("button, a")) {
+                return;
+            }
+
+            const params = new URLSearchParams({
+                book_id: book.book_id,
+                title: book.title,
+                author: book.author || "Unknown Author",
+                category: book.category,
+                pdf: book.pdf,
+                icon: categoryEmojis[book.category] || "📘"
+            });
+
+            window.location.href =
+                "./book-details.html?" + params.toString();
+        });
+
+        // BOOK COVER
         const cover = document.createElement("div");
         cover.className = "book-cover";
 
@@ -102,6 +127,7 @@ function displayBooks() {
 
         cover.append(emoji, coverTitle, coverCategory);
 
+        // BOOK DETAILS
         const details = document.createElement("div");
         details.className = "book-details";
 
@@ -116,6 +142,7 @@ function displayBooks() {
 
         details.append(title, description, category);
 
+        // ACTIONS
         const actions = document.createElement("div");
         actions.className = "book-actions";
 
@@ -126,12 +153,14 @@ function displayBooks() {
         const actionButtons = document.createElement("div");
         actionButtons.className = "action-buttons";
 
+        // FAVOURITE BUTTON
         const favorite = document.createElement("button");
         favorite.className = "favorite-btn";
         favorite.type = "button";
         favorite.textContent = "♡";
-        favorite.title = "Add to favourites";
+        favorite.title = "Add to My Library Favourites";
 
+        // CHECK OLD LOCAL FAVOURITES
         const favorites = JSON.parse(
             localStorage.getItem("bookNovaFavorites") || "[]"
         );
@@ -141,27 +170,87 @@ function displayBooks() {
             favorite.textContent = "♥";
         }
 
-        favorite.addEventListener("click", () => {
-            let saved = JSON.parse(
-                localStorage.getItem("bookNovaFavorites") || "[]"
-            );
+        // ADD TO DATABASE FAVOURITES
+        favorite.addEventListener("click", async function(event) {
 
-            if (saved.includes(book.pdf)) {
-                saved = saved.filter(item => item !== book.pdf);
-                favorite.classList.remove("active");
-                favorite.textContent = "♡";
-            } else {
-                saved.push(book.pdf);
+            event.stopPropagation();
+
+            try {
+                const user = JSON.parse(
+                    sessionStorage.getItem("booknovaUser")
+                );
+
+                if (!user || !user.email) {
+                    alert("Please login first!");
+                    return;
+                }
+
+                if (!book.book_id) {
+                    alert("Book ID not found!");
+                    return;
+                }
+
+                const userResponse = await fetch(
+                    `${API}/api/user/lookup`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: user.email
+                        })
+                    }
+                );
+
+                const userData = await userResponse.json();
+
+                if (!userResponse.ok) {
+                    throw new Error(
+                        userData.error || "User not found"
+                    );
+                }
+
+                const response = await fetch(
+                    `${API}/api/my-library/favourite`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            user_id: userData.user_id,
+                            book_id: book.book_id
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (response.status === 409) {
+                    favorite.classList.add("active");
+                    favorite.textContent = "♥";
+                    alert("This book is already in your favourites!");
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.error || "Failed to add favourite"
+                    );
+                }
+
                 favorite.classList.add("active");
                 favorite.textContent = "♥";
-            }
 
-            localStorage.setItem(
-                "bookNovaFavorites",
-                JSON.stringify(saved)
-            );
+                alert("Book added to My Library Favourites! ❤️");
+
+            } catch (error) {
+                alert(error.message);
+            }
         });
 
+        // OPEN PDF BUTTON
         const openPDF = document.createElement("a");
         openPDF.className = "open-pdf";
         openPDF.textContent = "Open PDF";
@@ -169,6 +258,7 @@ function displayBooks() {
         openPDF.target = "_blank";
         openPDF.rel = "noopener";
 
+        // ADD ELEMENTS
         actionButtons.append(favorite, openPDF);
         actions.append(available, actionButtons);
 
@@ -177,17 +267,18 @@ function displayBooks() {
     });
 }
 
-// Search
+// SEARCH
 searchInput.addEventListener("input", displayBooks);
 
-// Clear search
+// CLEAR SEARCH
 clearSearch.addEventListener("click", () => {
     searchInput.value = "";
     displayBooks();
 });
 
-// View all books
+// VIEW ALL BOOKS
 viewAllBtn.addEventListener("click", () => {
+
     selectedCategory = "All Books";
 
     document.querySelectorAll(".category-buttons button").forEach(btn => {
@@ -201,5 +292,5 @@ viewAllBtn.addEventListener("click", () => {
     displayBooks();
 });
 
-// Start
+// START
 loadBooks();

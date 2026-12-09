@@ -22,7 +22,11 @@ const db = mysql.createConnection({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     ssl: {
-    ca: fs.readFileSync("/etc/secrets/ca.pem"),
+    ca: fs.readFileSync(
+    fs.existsSync("/etc/secrets/ca.pem")
+        ? "/etc/secrets/ca.pem"
+        : path.join(__dirname, "ca.pem")
+    ),
     rejectUnauthorized: true
 }
 });
@@ -32,6 +36,25 @@ db.connect((err) => {
         return;
     }
     console.log("MySQL Database Connected!");
+});
+
+app.get("/api/login-activity", (req, res) => {
+    const sql = `
+        SELECT users.full_name, login_activity.logged_in_at
+        FROM login_activity
+        JOIN users ON login_activity.user_id = users.user_id
+        ORDER BY login_activity.logged_in_at DESC
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            return res.status(500).json({
+                message: "Unable to fetch login activity"
+            });
+        }
+
+        res.json(results);
+    });
 });
 
 app.get("/api/books", (req, res) => {
@@ -98,11 +121,13 @@ app.post("/api/login", async(req, res) => {
 
     const sql = "SELECT * FROM users WHERE email = ?";
 
-    db.query(sql, async (err, results) => {
+    db.query(sql, [email],async (err, results) => {
         if (err) {
-            return res.status(500).json({
+             console.log("Login Database Error:", err.message);
+
+             return res.status(500).json({
                 message: "Login failed"
-            });
+             });
         }
 
         if (results.length === 0) {
@@ -112,6 +137,8 @@ app.post("/api/login", async(req, res) => {
         }
 
         const user = results[0];
+        console.log("User found:", results.length);
+        console.log("Password hash exists:", !!user.password_hash);
         const isMatch = await bcrypt.compare(password, user.password_hash);
 
         if (!isMatch) {
@@ -119,6 +146,15 @@ app.post("/api/login", async(req, res) => {
                 message: "Invalid email or password"
             });
         }
+        db.query(
+        "INSERT INTO login_activity (user_id) VALUES (?)",
+        [user.user_id],
+        (err) => {
+        if (err) {
+            console.log("Login activity error:", err.message);
+        }
+    }
+);
 
         res.json({
             message: "Login successful",
