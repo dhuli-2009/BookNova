@@ -1,9 +1,31 @@
 
+const translations = {
+    en: {
+        user: "User",
+        notAvailable: "Not Available",
+        notAdded: "Not Added",
+        logoutConfirm: "Are you sure you want to logout?",
+        logoutSuccess: "Logged out successfully!"
+    },
+    hi: {
+        user: "उपयोगकर्ता",
+        notAvailable: "उपलब्ध नहीं",
+        notAdded: "जोड़ा नहीं गया",
+        logoutConfirm: "क्या आप लॉगआउट करना चाहते हैं?",
+        logoutSuccess: "सफलतापूर्वक लॉगआउट हो गया!"
+    },
+    gu: {
+        user: "વપરાશકર્તા",
+        notAvailable: "ઉપલબ્ધ નથી",
+        notAdded: "ઉમેરાયેલ નથી",
+        logoutConfirm: "શું તમે લૉગઆઉટ કરવા માંગો છો?",
+        logoutSuccess: "સફળતાપૂર્વક લૉગઆઉટ થયું!"
+    }
+};
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    // =========================
     // USER DETAILS
-    // =========================
     const user = JSON.parse(sessionStorage.getItem("booknovaUser") || "{}");
     const API = "http://localhost:3001";
 
@@ -11,16 +33,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const userEmail = document.getElementById("userEmail");
     const userAvatar = document.getElementById("userAvatar");
 
-    // =========================
     // LANGUAGE
-    // =========================
     let currentLanguage = localStorage.getItem("booknovaLanguage") || "en";
 
     if (!translations[currentLanguage]) {
         currentLanguage = "en";
     }
 
-    // =========================
     // PERSONAL DETAILS
     // =========================
     function updatePersonalDetails() {
@@ -174,6 +193,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             const history = Array.isArray(data.history) ? data.history : [];
+            console.log("Reading History Data:", history);
+            console.table(history);
+            alert(JSON.stringify(history, null, 2));
             const issued = Array.isArray(data.issued) ? data.issued : [];
 
             const booksRead = history.length;
