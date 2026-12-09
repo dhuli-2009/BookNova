@@ -7,6 +7,43 @@ const bookCount = document.getElementById("bookCount");
 const noBooks = document.getElementById("noBooks");
 const viewAllBtn = document.getElementById("viewAllBtn");
 
+// LOAD LOGGED-IN USER PROFILE
+const profileAvatar = document.getElementById("profileAvatar");
+
+function loadUserProfile() {
+
+    const user = JSON.parse(
+        sessionStorage.getItem("booknovaUser") || "null"
+    );
+
+    if (!user || !profileAvatar) return;
+
+    const name = user.name || user.email || "Reader";
+
+    if (user.photo) {
+
+        const img = document.createElement("img");
+
+        img.src = user.photo;
+        img.alt = "Profile Photo";
+
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.borderRadius = "50%";
+        img.style.objectFit = "cover";
+
+        profileAvatar.replaceChildren(img);
+
+    } else {
+
+        profileAvatar.textContent =
+            name.charAt(0).toUpperCase();
+
+    }
+}
+
+loadUserProfile();
+
 let allBooks = [];
 let selectedCategory = "All Books";
 
