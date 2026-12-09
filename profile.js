@@ -5,177 +5,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // USER DETAILS
     // =========================
     const user = JSON.parse(sessionStorage.getItem("booknovaUser") || "{}");
+    const API = "http://localhost:3001";
 
     const userName = document.getElementById("userName");
     const userEmail = document.getElementById("userEmail");
     const userAvatar = document.getElementById("userAvatar");
-
-    // =========================
-    // TRANSLATIONS
-    // =========================
-    const translations = {
-        en: {
-            myProfile: "My Profile",
-            booksIssued: "Books Issued",
-            booksRead: "Books Read",
-            fine: "Fine",
-            personal: "Personal Info",
-            personalTitle: "Personal Information",
-            fullName: "Full Name",
-            userId: "User ID",
-            emailAddress: "Email Address",
-            mobileNumber: "Mobile Number",
-            accountRole: "Account Role",
-            notAvailable: "Not available",
-            notAdded: "Not added",
-            user: "User",
-            password: "Change Password",
-            statistics: "Reading Statistics",
-            settings: "Settings",
-            logout: "Logout",
-            notifications: "Notifications",
-            darkMode: "Dark Mode",
-            language: "Language",
-            privacy: "Privacy",
-            about: "About BookNova",
-            notificationTitle: "Notifications",
-            notificationMessage: "Enable or disable BookNova notifications.",
-            darkModeTitle: "Dark Mode",
-            darkModeMessage: "Switch between light and dark appearance.",
-            languageTitle: "Language",
-            languageMessage: "Choose your preferred language.",
-            selectLanguage: "Select Language",
-            privacyTitle: "Privacy",
-            privacySecurity: "Privacy & Security",
-            privacySecurityMessage: "Your account information is private and secure.",
-            personalInformation: "Personal Information",
-            personalInformationMessage: "Your personal details are used only for your BookNova account.",
-            accountSecurity: "Account Security",
-            accountSecurityMessage: "Keep your password safe and do not share it with anyone.",
-            aboutTitle: "About BookNova",
-            aboutMessage: "BookNova Smart Library Management System",
-            aboutDescription: "BookNova helps readers explore books and manage their library.",
-            home: "Home",
-            search: "Search",
-            myLibrary: "My Library",
-            profile: "Profile",
-            currentPasswordPlaceholder: "Enter current password",
-            newPasswordPlaceholder: "Enter new password",
-            confirmPasswordPlaceholder: "Confirm new password",
-            updatePassword: "Update Password",
-            readingStatistics: "Reading Statistics will be available soon.",
-            logoutConfirm: "Are you sure you want to logout?",
-            logoutSuccess: "Logged out successfully!"
-        },
-
-        hi: {
-            myProfile: "मेरी प्रोफ़ाइल",
-            booksIssued: "जारी की गई पुस्तकें",
-            booksRead: "पढ़ी गई पुस्तकें",
-            fine: "जुर्माना",
-            personal: "व्यक्तिगत जानकारी",
-            personalTitle: "व्यक्तिगत जानकारी",
-            fullName: "पूरा नाम",
-            userId: "यूज़र आईडी",
-            emailAddress: "ईमेल पता",
-            mobileNumber: "मोबाइल नंबर",
-            accountRole: "खाता प्रकार",
-            notAvailable: "उपलब्ध नहीं",
-            notAdded: "जोड़ा नहीं गया",
-            user: "उपयोगकर्ता",
-            password: "पासवर्ड बदलें",
-            statistics: "पठन आंकड़े",
-            settings: "सेटिंग्स",
-            logout: "लॉग आउट",
-            notifications: "सूचनाएं",
-            darkMode: "डार्क मोड",
-            language: "भाषा",
-            privacy: "गोपनीयता",
-            about: "BookNova के बारे में",
-            notificationTitle: "सूचनाएं",
-            notificationMessage: "BookNova सूचनाएं चालू या बंद करें।",
-            darkModeTitle: "डार्क मोड",
-            darkModeMessage: "लाइट और डार्क मोड बदलें।",
-            languageTitle: "भाषा",
-            languageMessage: "अपनी पसंदीदा भाषा चुनें।",
-            selectLanguage: "भाषा चुनें",
-            privacyTitle: "गोपनीयता",
-            privacySecurity: "गोपनीयता और सुरक्षा",
-            privacySecurityMessage: "आपकी अकाउंट जानकारी निजी और सुरक्षित है।",
-            personalInformation: "व्यक्तिगत जानकारी",
-            personalInformationMessage: "आपकी व्यक्तिगत जानकारी केवल BookNova अकाउंट के लिए उपयोग की जाती है।",
-            accountSecurity: "अकाउंट सुरक्षा",
-            accountSecurityMessage: "अपना पासवर्ड सुरक्षित रखें और किसी के साथ साझा न करें।",
-            aboutTitle: "BookNova के बारे में",
-            aboutMessage: "BookNova स्मार्ट लाइब्रेरी मैनेजमेंट सिस्टम",
-            aboutDescription: "BookNova पाठकों को किताबें खोजने और लाइब्रेरी व्यवस्थित करने में मदद करता है।",
-            home: "होम",
-            search: "खोजें",
-            myLibrary: "मेरी लाइब्रेरी",
-            profile: "प्रोफ़ाइल",
-            currentPasswordPlaceholder: "वर्तमान पासवर्ड दर्ज करें",
-            newPasswordPlaceholder: "नया पासवर्ड दर्ज करें",
-            confirmPasswordPlaceholder: "नया पासवर्ड पुष्टि करें",
-            updatePassword: "पासवर्ड अपडेट करें",
-            readingStatistics: "पठन आंकड़े जल्द उपलब्ध होंगे।",
-            logoutConfirm: "क्या आप लॉग आउट करना चाहते हैं?",
-            logoutSuccess: "सफलतापूर्वक लॉग आउट हो गए!"
-        },
-
-        gu: {
-            myProfile: "મારી પ્રોફાઇલ",
-            booksIssued: "આપેલ પુસ્તકો",
-            booksRead: "વાંચેલ પુસ્તકો",
-            fine: "દંડ",
-            personal: "વ્યક્તિગત માહિતી",
-            personalTitle: "વ્યક્તિગત માહિતી",
-            fullName: "પૂરું નામ",
-            userId: "યુઝર આઈડી",
-            emailAddress: "ઈમેલ સરનામું",
-            mobileNumber: "મોબાઇલ નંબર",
-            accountRole: "ખાતાનો પ્રકાર",
-            notAvailable: "ઉપલબ્ધ નથી",
-            notAdded: "ઉમેર્યું નથી",
-            user: "વપરાશકર્તા",
-            password: "પાસવર્ડ બદલો",
-            statistics: "વાંચન આંકડા",
-            settings: "સેટિંગ્સ",
-            logout: "લોગઆઉટ",
-            notifications: "નોટિફિકેશન",
-            darkMode: "ડાર્ક મોડ",
-            language: "ભાષા",
-            privacy: "પ્રાઇવસી",
-            about: "BookNova વિશે",
-            notificationTitle: "નોટિફિકેશન",
-            notificationMessage: "BookNova નોટિફિકેશન ચાલુ અથવા બંધ કરો.",
-            darkModeTitle: "ડાર્ક મોડ",
-            darkModeMessage: "લાઇટ અને ડાર્ક મોડ બદલો.",
-            languageTitle: "ભાષા",
-            languageMessage: "તમારી પસંદગીની ભાષા પસંદ કરો.",
-            selectLanguage: "ભાષા પસંદ કરો",
-            privacyTitle: "પ્રાઇવસી",
-            privacySecurity: "પ્રાઇવસી અને સુરક્ષા",
-            privacySecurityMessage: "તમારા એકાઉન્ટની માહિતી ખાનગી અને સુરક્ષિત છે.",
-            personalInformation: "વ્યક્તિગત માહિતી",
-            personalInformationMessage: "તમારી વ્યક્તિગત વિગતો ફક્ત BookNova એકાઉન્ટ માટે વપરાય છે.",
-            accountSecurity: "એકાઉન્ટ સુરક્ષા",
-            accountSecurityMessage: "તમારો પાસવર્ડ સુરક્ષિત રાખો અને કોઈની સાથે શેર કરશો નહીં.",
-            aboutTitle: "BookNova વિશે",
-            aboutMessage: "BookNova સ્માર્ટ લાઇબ્રેરી મેનેજમેન્ટ સિસ્ટમ",
-            aboutDescription: "BookNova વાચકોને પુસ્તકો શોધવા અને લાઇબ્રેરી સંચાલિત કરવામાં મદદ કરે છે.",
-            home: "હોમ",
-            search: "શોધ",
-            myLibrary: "મારી લાઇબ્રેરી",
-            profile: "પ્રોફાઇલ",
-            currentPasswordPlaceholder: "હાલનો પાસવર્ડ દાખલ કરો",
-            newPasswordPlaceholder: "નવો પાસવર્ડ દાખલ કરો",
-            confirmPasswordPlaceholder: "નવો પાસવર્ડ ફરી દાખલ કરો",
-            updatePassword: "પાસવર્ડ અપડેટ કરો",
-            readingStatistics: "વાંચન આંકડા ટૂંક સમયમાં ઉપલબ્ધ થશે.",
-            logoutConfirm: "શું તમે ખરેખર લોગઆઉટ કરવા માંગો છો?",
-            logoutSuccess: "સફળતાપૂર્વક લોગઆઉટ થયું!"
-        }
-    };
 
     // =========================
     // LANGUAGE
@@ -304,7 +138,65 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
     });
+// =========================
+// READING STATISTICS
+// =========================
+async function loadReadingStatistics() {
+    try {
+        if (!user.email) {
+            alert("Please login first!");
+            return;
+        }
 
+        // Get User ID
+        const userResponse = await fetch(`${API}/api/user/lookup`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email: user.email })
+        });
+
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok) {
+            throw new Error(userData.error || "User not found");
+        }
+
+        // Get My Library Data
+        const response = await fetch(
+            `${API}/api/my-library/${userData.user_id}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Failed to load statistics");
+        }
+
+        const booksRead = data.history.length;
+        const currentlyReading = data.issued.length;
+        const booksIssued = booksRead + currentlyReading;
+
+        const progress = booksIssued > 0
+            ? Math.round((booksRead / booksIssued) * 100)
+            : 0;
+
+        document.getElementById("totalBooksRead").textContent = booksRead;
+        document.getElementById("currentlyReading").textContent = currentlyReading;
+        document.getElementById("booksIssuedStats").textContent = booksIssued;
+        document.getElementById("readingProgress").textContent = progress + "%";
+
+        document.getElementById("readingProgressFill").style.width =
+            progress + "%";
+
+        document.getElementById("readingStatisticsModal").classList.add("show");
+
+    } catch (error) {
+        console.error("Reading Statistics Error:", error);
+        alert(error.message);
+    }
+}
     // Close buttons
     const closeButtons = {
         closeSettingsModal: "settingsModal",
@@ -452,8 +344,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("passwordModal").classList.add("show");
                     break;
 
-                case "statistics":
-                    alert(t.readingStatistics);
+               case "statistics":
+                    loadReadingStatistics();
                     break;
 
                 case "settings":
