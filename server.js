@@ -22,7 +22,11 @@ const db = mysql.createConnection({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     ssl: {
-    ca: fs.readFileSync("/etc/secrets/ca.pem"),
+    ca: fs.readFileSync(
+    fs.existsSync("/etc/secrets/ca.pem")
+        ? "/etc/secrets/ca.pem"
+        : path.join(__dirname, "ca.pem")
+    ),
     rejectUnauthorized: true
 }
 });
@@ -117,11 +121,13 @@ app.post("/api/login", async(req, res) => {
 
     const sql = "SELECT * FROM users WHERE email = ?";
 
-    db.query(sql, async (err, results) => {
+    db.query(sql, [email],async (err, results) => {
         if (err) {
-            return res.status(500).json({
+             console.log("Login Database Error:", err.message);
+
+             return res.status(500).json({
                 message: "Login failed"
-            });
+             });
         }
 
         if (results.length === 0) {
@@ -131,6 +137,8 @@ app.post("/api/login", async(req, res) => {
         }
 
         const user = results[0];
+        console.log("User found:", results.length);
+        console.log("Password hash exists:", !!user.password_hash);
         const isMatch = await bcrypt.compare(password, user.password_hash);
 
         if (!isMatch) {
@@ -159,10 +167,121 @@ app.post("/api/login", async(req, res) => {
         });
     });
 });
+// Issue Book API
+app.post("/api/issue-book", (req, res) => {
+    const { user_id, book_id } = req.body;
 
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            message: "User ID and Book ID are required"
+        });
+    }
 
+    // Check if book is already issued
+    const checkSql = `
+        SELECT issue_id FROM book_issues
+        WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'issued'
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, result) => {
+
+        if (err) {
+            console.error(err);
+            return res.status(500).json({
+                message: "Database error"
+            });
+        }
+
+        if (result.length > 0) {
+            return res.status(400).json({
+                message: "Book is already issued"
+            });
+        }
+
+        // Insert book issue record
+        const sql = `
+            INSERT INTO book_issues
+            (user_id, book_id, issue_date, due_date, status)
+            VALUES (
+                ?, ?,
+                CURDATE(),
+                DATE_ADD(CURDATE(), INTERVAL 14 DAY),
+                'issued'
+            )
+        `;
+
+        db.query(sql, [user_id, book_id], (err, result) => {
+
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    message: "Failed to issue book"
+                });
+            }
+
+            res.json({
+                message: "Book issued successfully!"
+            });
+        });
+    });
+});
+// Add Favourite API
+app.post("/api/favourite", (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            message: "User ID and Book ID are required"
+        });
+    }
+
+    // Check if book is already favourite
+    const checkSql = `
+        SELECT favorite_id FROM favorites
+        WHERE user_id = ?
+        AND book_id = ?
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, result) => {
+
+        if (err) {
+            console.error(err);
+            return res.status(500).json({
+                message: "Database error"
+            });
+        }
+
+        if (result.length > 0) {
+            return res.status(400).json({
+                message: "Book is already in favourites"
+            });
+        }
+
+        // Insert favourite book
+        const sql = `
+            INSERT INTO favorites (user_id, book_id)
+            VALUES (?, ?)
+        `;
+
+        db.query(sql, [user_id, book_id], (err, result) => {
+
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    message: "Failed to add favourite"
+                });
+            }
+
+            res.json({
+                message: "Added to favourites successfully! ❤️"
+            });
+        });
+    });
+});
 
 
 app.listen(PORT, () => {
     console.log(`BookNova server running on http://localhost:${PORT}`);
-});
+}); 

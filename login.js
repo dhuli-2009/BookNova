@@ -49,9 +49,18 @@ async function googleLogin() {
         }));
 
         message.style.color = "green";
-        message.textContent = "Google Login Successful!";
+message.textContent = "Google Login Successful!";
 
-        window.location.href = "./home.html";
+if ("Notification" in window &&
+    Notification.permission === "granted") {
+    new Notification("BookNova", {
+        body: "Successfully Logged In! Welcome to BookNova."
+    });
+}
+
+setTimeout(() => {
+    window.location.href = "./home.html";
+}, 1500);
 
     } catch (error) {
         console.error("Google Login Error:", error);
@@ -112,11 +121,20 @@ async function login() {
         }
 
         sessionStorage.setItem(
-            "booknovaUser",
-            JSON.stringify(result.user)
-        );
+    "booknovaUser",
+    JSON.stringify(result.user)
+);
 
-        window.location.href = "./home.html";
+if ("Notification" in window &&
+    Notification.permission === "granted") {
+    new Notification("BookNova", {
+        body: "Successfully Logged In! Welcome to BookNova."
+    });
+}
+
+setTimeout(() => {
+    window.location.href = "./home.html";
+}, 1500);
 
     } catch (error) {
         message.style.color = "red";

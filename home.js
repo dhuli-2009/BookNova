@@ -13,7 +13,7 @@ const pdfUpload = $("pdfUpload");
 
 const CATS = {
   "Food & Drinks": "🍹",
-  "Psychology": "🧠",
+  "Physiology": "🧠",
   "Love Story": "❤️",
   "Horror": "👻",
   "Birds & Nature": "🐦"
@@ -68,36 +68,36 @@ function saveFavorites() {
 
 // ========================================
 // GOOGLE DRIVE BOOKS
-// 49 UNIQUE PDF BOOKS
+// 49 PDF BOOKS
 // ========================================
 
 const rawBooks = [
 
   // FOOD & DRINKS
 
-  ["1Fpf60Hp19F8sZWZxf7rsHDvbzeUWdztR", "Food & Drinks", 1],
-  ["1NPp34SldgYYqLZ7zU1y6ssRgiMx2v4Eg", "Food & Drinks", 2],
-  ["169QrK29BpvK3tSwQ0WtFiPZmR4A61hTN", "Food & Drinks", 3],
-  ["1ri27PYI2bnXJK7Zbq0oRmkvNnWT_ksjJ", "Food & Drinks", 4],
-  ["1nEO1gSZMqNYq-MgAhTOS6WO2YCZROmHX", "Food & Drinks", 5],
-  ["1S0lVg-ojIg770tDX7Ub-jbtdwexYwO2B", "Food & Drinks", 6],
-  ["18F2lYCLQTpHfeuWhXdJOCsE6tKb5QNtF", "Food & Drinks", 7],
-  ["1UUPRGTttW_CaukvBiOdqRBacnqmpnweM", "Food & Drinks", 8],
-  ["1y_vCARoBnfZzkhDDrcaqaWn-J-t0trPx", "Food & Drinks", 9],
-  ["15f_O46JAmb4Vec4KgfGi8WO1q8TzK2ej", "Food & Drinks", 10],
+  ["1Qb0x5Ip6poGdJxXkojV_XInkcXnWHSG8", "Food & Drinks", 1],
+  ["1RI2D34290a_z6pWM3kdVdfZvff-fagf-", "Food & Drinks", 2],
+  ["1RWgDYrgxgdlsGrRVWDu5pJoZEKGXcDlQ", "Food & Drinks", 3],
+  ["1Zqi0shVTSpffY1E4MYpF9M8RyEk4uyfR", "Food & Drinks", 4],
+  ["1bW7pVnr6GmB0dSAeOwDvciPYFpvi4iTN", "Food & Drinks", 5],
+  ["1y9mKIJelQNJqbJXiGvkPIx_2Qvo0xqfR", "Food & Drinks", 6],
+  ["1_6LFLzPIpmq3DwuWp2l5d0Q3Gb5Lq_2z", "Food & Drinks", 7],
+  ["1E4iXF-v2kA_EBsRiz75RF3QnUjlpAT1v", "Food & Drinks", 8],
+  ["12rLxO0sYjWAiUrLNsmvooO-f1dqK81Xr", "Food & Drinks", 9],
+  ["1YwH_pQDSTgFX2heCLZLr9cmuXIYGfk8D", "Food & Drinks", 10],
 
-  // PSYCHOLOGY
+  // PHYSIOLOGY
 
-  ["1IQm2VpxkpozWH5n5dYFPER-xd4ZSNEOk", "Psychology", 1],
-  ["1TgzevIbuUYAcrck-o3mfJuDwSbcC_5Vo", "Psychology", 2],
-  ["1R3Mi1zU42xmAj3MTf1-ML-kUgQ9QsAok", "Psychology", 3],
-  ["1gM-Q8SAeW4OsqTsB_bRb06UbRs4b6JEw", "Psychology", 4],
-  ["1Y0gSPt3KsqW4l_FgzSrCfrfLhKXeYjkH", "Psychology", 5],
-  ["1Ru5UEGvx5IvZPgEis57WGCQCMlMDasWl", "Psychology", 6],
-  ["197ymv9l4ZHRNF1Xuxc5JGBUNF5NgItcZ", "Psychology", 7],
-  ["1wjEDkszF_nkWSb4dkpGz7SberxMt6TE4", "Psychology", 8],
-  ["1U42oCDab4SrFMxkUxrbUs9Ty50Zqmupv", "Psychology", 9],
-  ["1uv_29zIm9N4kAq_MyNUyGlNCIiljHlWn", "Psychology", 10],
+  ["1IQm2VpxkpozWH5n5dYFPER-xd4ZSNEOk", "Physiology", 1],
+  ["1TgzevIbuUYAcrck-o3mfJuDwSbcC_5Vo", "Physiology", 2],
+  ["1R3Mi1zU42xmAj3MTf1-ML-kUgQ9QsAok", "Physiology", 3],
+  ["1gM-Q8SAeW4OsqTsB_bRb06UbRs4b6JEw", "Physiology", 4],
+  ["1Ru5UEGvx5IvZPgEis57WGCQCMlMDasWl", "Physiology", 5],
+  ["1Y0gSPt3KsqW4l_FgzSrCfrfLhKXeYjkH", "Physiology", 6],
+  ["197ymv9l4ZHRNF1Xuxc5JGBUNF5NgItcZ", "Physiology", 7],
+  ["1wjEDkszF_nkWSb4dkpGz7SberxMt6TE4", "Physiology", 8],
+  ["1U42oCDab4SrFMxkUxrbUs9Ty50Zqmupv", "Physiology", 9],
+  ["1uv_29zIm9N4kAq_MyNUyGlNCIiljHlWn", "Physiology", 10],
 
   // LOVE STORY
 
@@ -359,7 +359,7 @@ function coverFor(book) {
 }
 
 // ========================================
-// OPEN PDF
+// OPEN PDF - BOOKNOVA
 // ========================================
 
 function openBook(book) {
@@ -371,22 +371,19 @@ function openBook(book) {
     const newWindow = window.open(url, "_blank");
 
     if (!newWindow) {
-
-      showToast("Please allow pop-ups to open the PDF.");
-
+      showToast("Please allow pop-ups.");
     }
-
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 60000);
 
   } else if (book.driveId) {
 
-    window.open(
-      `https://drive.google.com/file/d/${encodeURIComponent(book.driveId)}/preview`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    const pdfUrl =
+      `https://drive.google.com/file/d/${book.driveId}/view`;
+
+    window.open(pdfUrl, "_blank");
+
+  } else {
+
+    showToast("PDF file not found.");
 
   }
 
@@ -769,9 +766,6 @@ document.querySelectorAll(".shortcut").forEach(button => {
 // ========================================
 // BOTTOM NAVIGATION
 // ========================================
-// ========================================
-// BOTTOM NAVIGATION
-// ========================================
 
 document.querySelectorAll(".nav-item").forEach(button => {
   button.addEventListener("click", () => {
@@ -788,7 +782,7 @@ document.querySelectorAll(".nav-item").forEach(button => {
       return;
     }
 
-    if (page === "library") { 
+    if (page === "library") {
       mode = "favorites";
       searchInput.value = "";
       renderBooks();
