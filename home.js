@@ -790,11 +790,10 @@ document.querySelectorAll(".nav-item").forEach(button => {
       return;
     }
 
-    if (page === "profile") {
-      showToast("Profile button clicked.");
-      return;
-    }
-
+   if (page === "profile") {
+    window.location.href = "./profile.html";
+    return;
+  }
   });
 });
 
@@ -825,3 +824,13 @@ document.querySelectorAll(".nav-item").forEach(button => {
   renderBooks();
 
 })();
+// OPEN PROFILE PAGE
+const avatar = $("avatar");
+
+if (avatar) {
+    avatar.style.cursor = "pointer";
+
+    avatar.addEventListener("click", () => {
+        window.location.href = "./profile.html";
+    });
+}
