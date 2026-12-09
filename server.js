@@ -22,7 +22,11 @@ const db = mysql.createConnection({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     ssl: {
-    ca: fs.readFileSync("/etc/secrets/ca.pem"),
+    ca: fs.readFileSync(
+    fs.existsSync("/etc/secrets/ca.pem")
+        ? "/etc/secrets/ca.pem"
+        : path.join(__dirname, "ca.pem")
+    ),
     rejectUnauthorized: true
 }
 });
@@ -117,11 +121,13 @@ app.post("/api/login", async(req, res) => {
 
     const sql = "SELECT * FROM users WHERE email = ?";
 
-    db.query(sql, async (err, results) => {
+    db.query(sql, [email],async (err, results) => {
         if (err) {
-            return res.status(500).json({
+             console.log("Login Database Error:", err.message);
+
+             return res.status(500).json({
                 message: "Login failed"
-            });
+             });
         }
 
         if (results.length === 0) {
@@ -131,6 +137,8 @@ app.post("/api/login", async(req, res) => {
         }
 
         const user = results[0];
+        console.log("User found:", results.length);
+        console.log("Password hash exists:", !!user.password_hash);
         const isMatch = await bcrypt.compare(password, user.password_hash);
 
         if (!isMatch) {
