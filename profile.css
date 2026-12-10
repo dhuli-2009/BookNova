@@ -955,3 +955,56 @@ body {
     display: flex;
     justify-content: center;
 }
+
+/* ===== PROFILE BOTTOM NAVIGATION FIX ===== */
+
+.bottom-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 65px;
+    box-sizing: border-box;
+    display: flex !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    background: #ffffff !important;
+    border-top: 1px solid #edf1f5 !important;
+    padding: 6px 5px calc(6px + env(safe-area-inset-bottom));
+    z-index: 999 !important;
+}
+
+.bottom-nav .nav-item {
+    flex: 1;
+    max-width: 150px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    color: #84909c;
+    gap: 5px;
+    padding: 4px;
+}
+
+.bottom-nav .nav-item span {
+    font-size: 19px;
+}
+
+.bottom-nav .nav-item small {
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.bottom-nav .nav-item.active {
+    color: #1767bd !important;
+    font-weight: bold;
+}
+
+/* Keep profile content above bottom navigation */
+body {
+    padding-bottom: 80px;
+}

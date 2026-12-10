@@ -227,6 +227,42 @@ app.post("/api/issue-book", (req, res) => {
         });
     });
 });
+
+// Get Currently Issued Books for a User
+app.get("/api/user/:user_id/issued-books", (req, res) => {
+    const { user_id } = req.params;
+
+    if (!user_id) {
+        return res.status(400).json({
+            message: "User ID is required"
+        });
+    }
+
+    const sql = `
+        SELECT
+            bi.issue_id,
+            bi.issue_date,
+            bi.due_date,
+            bi.status,
+            b.*
+        FROM book_issues bi
+        JOIN books b ON bi.book_id = b.book_id
+        WHERE bi.user_id = ?
+        AND bi.status = 'issued'
+        ORDER BY bi.issue_date DESC
+    `;
+
+    db.query(sql, [user_id], (err, results) => {
+        if (err) {
+            console.error("Issued Books Error:", err.message);
+            return res.status(500).json({
+                message: "Unable to fetch issued books"
+            });
+        }
+
+        res.json(results);
+    });
+});
 // Add Favourite API
 app.post("/api/favourite", (req, res) => {
     const { user_id, book_id } = req.body;
