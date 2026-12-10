@@ -20,7 +20,7 @@
 
         <!-- USER PROFILE -->
         <section class="user-section">
-            <div class="avatar" id="userAvatar">👤</div>
+            <div class="avatar" id="userAvatar"></div>
             <h2 id="userName">Loading...</h2>
             <p class="user-email" id="userEmail">Loading...</p>
         </section>
@@ -385,30 +385,33 @@
 
         </div>
 
-        <!-- READING ACTIVITY -->
-        <div class="reading-activity-section">
-            <h3>Reading Activity</h3>
+        
+<!-- READING ACTIVITY -->
+<div class="reading-activity-section">
+    <h3>Reading Activity</h3>
 
-            <div class="reading-activity-row">
-                <span>📘</span>
-                <div>
-                    <strong>Reading Goal</strong>
-                    <p>Keep reading and reach your goal!</p>
-                </div>
+    <div class="reading-activity-row">
+        <span>📘</span>
+        <div>
+            <strong>Monthly Reading Goal</strong>
+            <p id="readingGoalText">0 / 10 Books Completed</p>
+
+            <div class="reading-progress-bar">
+                <div class="reading-progress-fill" id="monthlyGoalFill"></div>
             </div>
 
-            <div class="reading-activity-row">
-                <span>🏆</span>
-                <div>
-                    <strong>Achievement</strong>
-                    <p>Your reading journey starts here.</p>
-                </div>
-            </div>
+            <p id="remainingBooks">10 Books Remaining</p>
         </div>
+    </div>
 
+    <div class="reading-activity-row">
+        <span>🏆</span>
+        <div>
+            <strong>Achievement</strong>
+            <p id="readingAchievement">Start reading to unlock your achievement!</p>
+        </div>
     </div>
 </div>
-
 
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
