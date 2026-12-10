@@ -673,15 +673,11 @@ $("notificationBtn").onclick = () => {
 };
 
 // ========================================
-// ISSUED BOOKS
+// ISSUED BOOKS - OPEN PROFILE
 // ========================================
 
 $("issuedBtn").onclick = () => {
-
-  showToast(
-    "Issued-book tracking is not connected to a database yet."
-  );
-
+    window.location.href = "./profile.html";
 };
 
 // ========================================
