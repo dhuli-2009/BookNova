@@ -663,6 +663,11 @@ $("notificationBtn").onclick = () => {
 $("issuedBtn").onclick = () => {
     window.location.href = "./profile.html?open=readingStatistics";
 };
+
+// MY LIBRARY SHORTCUT
+document.querySelector('[data-action="library"]').addEventListener("click", () => {
+    window.location.href = "my-library.html";
+});
 // ========================================
 // DUE BOOKS
 // ========================================
