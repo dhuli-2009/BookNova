@@ -163,6 +163,64 @@ async function addFavourite() {
 
 // RESERVE BOOK
 // Reservation backend is not implemented yet.
+
 async function reserveBook() {
-    alert("Book reservation is currently unavailable.");
+    const user = JSON.parse(
+        sessionStorage.getItem("booknovaUser") || "{}"
+    );
+
+    if (!user.email) {
+        alert("Please login first!");
+        return;
+    }
+
+    if (!book.book_id) {
+        alert("Book ID not found!");
+        return;
+    }
+
+    try {
+        // Get User ID
+        const lookupResponse = await fetch(`${API}/api/user/lookup`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: user.email
+            })
+        });
+
+        const userData = await lookupResponse.json();
+
+        if (!lookupResponse.ok || !userData.user_id) {
+            alert(userData.error || "User not found!");
+            return;
+        }
+
+        // Reserve Book
+        const response = await fetch(`${API}/api/reserve-book`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: userData.user_id,
+                book_id: book.book_id
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.error || "Unable to reserve book");
+            return;
+        }
+
+        alert("Book reserved successfully! 📚");
+
+    } catch (error) {
+        console.error("Reserve Book Error:", error);
+        alert("Server connection failed!");
+    }
 }
