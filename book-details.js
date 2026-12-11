@@ -162,7 +162,6 @@ async function addFavourite() {
 
 
 // RESERVE BOOK
-// Reservation backend is not implemented yet.
 
 async function reserveBook() {
     const user = JSON.parse(
