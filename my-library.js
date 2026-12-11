@@ -1,7 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const API = "http://localhost:3001";
+    const API = "https://booknova-fvbt.onrender.com";
 
     const tabs = document.querySelectorAll(".tab-btn");
     const sections = document.querySelectorAll(".tab-content");
@@ -163,7 +163,7 @@ function createBookCard(book, type) {
                 const userId = await getUserId();
 
                 const response = await fetch(
-                    "http://localhost:3001/api/my-library/return",
+                    `${API}/api/my-library/return`,
                     {
                         method: "POST",
                         headers: {
