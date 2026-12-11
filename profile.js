@@ -27,8 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // USER DETAILS
     const user = JSON.parse(sessionStorage.getItem("booknovaUser") || "{}");
-    const API = "http://localhost:3001";
-
+    const API = "https://booknova-fvbt.onrender.com";
     const userName = document.getElementById("userName");
     const userEmail = document.getElementById("userEmail");
     const userAvatar = document.getElementById("userAvatar");
