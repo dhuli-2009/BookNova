@@ -192,13 +192,18 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             const history = Array.isArray(data.history) ? data.history : [];
-            console.log("Reading History Data:", history);
-            console.table(history);
             const issued = Array.isArray(data.issued) ? data.issued : [];
+            const favourites = Array.isArray(data.favourites) ? data.favourites : [];
 
+            // Actual Database Counts
             const booksRead = history.length;
-            const currentlyReading = issued.length;
-            const booksIssued = booksRead + currentlyReading;
+            const currentlyIssued = issued.length;
+            const favouriteBooks = favourites.length;
+
+            // Update Profile Statistics
+            document.getElementById("statIssued").textContent = currentlyIssued;
+            document.getElementById("statFavourites").textContent = favouriteBooks;
+            document.getElementById("statBooksRead").textContent = booksRead;
 
 // MONTHLY READING GOAL
 const monthlyGoal = 10;
@@ -264,6 +269,8 @@ document.getElementById("readingAchievement").textContent = achievement;
             console.error("Reading Statistics Error:", error);
             alert(error.message);
         }
+        // LOAD PROFILE STATISTICS AUTOMATICALLY
+        loadReadingStatistics();
     }
 
     // =========================
