@@ -25,6 +25,23 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // AUTO OPEN RESERVED TAB
+const urlParams = new URLSearchParams(window.location.search);
+
+if (urlParams.get("tab") === "reserved") {
+
+    tabs.forEach(t => t.classList.remove("active"));
+    sections.forEach(s => s.classList.remove("active"));
+
+    const reservedTab = document.querySelector('[data-tab="reserved"]');
+    const reservedSection = document.getElementById("reservedSection");
+
+    if (reservedTab && reservedSection) {
+        reservedTab.classList.add("active");
+        reservedSection.classList.add("active");
+    }
+}
+
     // GET LOGGED-IN USER
     async function getUserId() {
 
