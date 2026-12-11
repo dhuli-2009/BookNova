@@ -722,22 +722,17 @@ document.querySelectorAll(".shortcut").forEach(button => {
       window.location.href = "my-library.html";
       return;
 
-    }
+  }
 
 
     if (action === "reserve") {
 
-      showToast(
-        "Reservation needs a library database. You can open PDFs now."
-      );
-
-      $("booksSection").scrollIntoView({
-        behavior: "smooth"
-      });
+    window.location.href = "my-library.html?tab=reserved";
+    return;
 
     }
 
-  };
+    }
 
 });
 
