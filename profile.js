@@ -186,6 +186,9 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             const data = await response.json();
+            console.log("MY LIBRARY API DATA:", data);
+            console.log("USER ID:", userData.user_id);
+            console.log("FAVOURITES DATA:", data.favourites);
 
             if (!response.ok) {
                 throw new Error(data.error || "Failed to load statistics");
