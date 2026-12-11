@@ -471,5 +471,7 @@ document.getElementById("readingAchievement").textContent = achievement;
 const urlParams = new URLSearchParams(window.location.search);
 
 if (urlParams.get("open") === "readingStatistics") {
-    loadReadingStatistics();
+    setTimeout(() => {
+        loadReadingStatistics();
+    }, 500);
 }
