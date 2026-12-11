@@ -159,6 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // READING STATISTICS
     // =========================
     async function loadReadingStatistics() {
+        console.log("READING STATISTICS FUNCTION STARTED");
         try {
             if (!user.email) {
                 alert("Please login first!");
