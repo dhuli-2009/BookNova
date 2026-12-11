@@ -447,6 +447,64 @@ app.post("/api/my-library/return", (req, res) => {
     });
 });
 
+
+// RESERVE BOOK API
+app.post("/api/reserve-book", (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    // Check existing reservation
+    const checkSql = `
+        SELECT reservation_id
+        FROM book_reservations
+        WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'Reserved'
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, results) => {
+        if (err) {
+            console.log("Reservation Check Error:", err.message);
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        if (results.length > 0) {
+            return res.status(400).json({
+                error: "Book is already reserved!"
+            });
+        }
+
+        // Insert reservation
+        const insertSql = `
+            INSERT INTO book_reservations
+            (user_id, book_id, status)
+            VALUES (?, ?, 'Reserved')
+        `;
+
+        db.query(insertSql, [user_id, book_id], (err, result) => {
+            if (err) {
+                console.log("Reservation Insert Error:", err.message);
+                return res.status(500).json({
+                    error: err.message
+                });
+            }
+
+            res.json({
+                message: "Book reserved successfully!",
+                reservation_id: result.insertId
+            });
+        });
+    });
+});
+
+
 // START SERVER
 app.listen(PORT, () => {
     console.log(`BookNova server running on port ${PORT}`);
