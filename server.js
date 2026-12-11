@@ -214,6 +214,41 @@ app.post("/api/register", async (req, res) => {
         });
     }
 });
+
+// GET USER ID BY EMAIL
+app.post("/api/user/lookup", (req, res) => {
+    const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({
+            error: "Email is required"
+        });
+    }
+
+    const sql = "SELECT user_id FROM users WHERE email = ?";
+
+    db.query(sql, [email], (err, results) => {
+        if (err) {
+            console.log("User Lookup Error:", err.message);
+            return res.status(500).json({
+                error: "User lookup failed"
+            });
+        }
+
+        if (results.length === 0) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        res.json({
+            user_id: results[0].user_id
+        });
+    });
+});
+
+
+
 const PORT = process.env.PORT||3000;
 
 app.post("/api/login", async(req, res) => {
