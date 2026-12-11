@@ -716,20 +716,14 @@ document.querySelectorAll(".shortcut").forEach(button => {
 
     }
 
+    
     if (action === "library") {
 
-      mode = "favorites";
-      searchInput.value = "";
-
-      renderBooks();
-
-      $("booksSection").scrollIntoView({
-        behavior: "smooth"
-      });
-
-      showToast("Showing favourite books.");
+      window.location.href = "my-library.html";
+      return;
 
     }
+
 
     if (action === "reserve") {
 
