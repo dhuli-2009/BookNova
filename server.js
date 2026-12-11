@@ -65,6 +65,59 @@ app.get("/api/books", (req, res) => {
         res.json(results);
     });
 });
+
+
+// GET MY LIBRARY BOOKS
+app.get("/api/my-library/:userId", (req, res) => {
+
+    const userId = req.params.userId;
+
+    const issuedSql = `
+        SELECT bi.issue_id, bi.issue_date, bi.due_date,
+               bi.status, b.*
+        FROM book_issues bi
+        JOIN books b ON bi.book_id = b.book_id
+        WHERE bi.user_id = ?
+        AND bi.status = 'issued'
+        ORDER BY bi.issue_date DESC
+    `;
+
+    const favouritesSql = `
+        SELECT b.*
+        FROM favorites f
+        JOIN books b ON f.book_id = b.book_id
+        WHERE f.user_id = ?
+    `;
+
+    db.query(issuedSql, [userId], (err, issued) => {
+
+        if (err) {
+            console.log("Issued Books Error:", err.message);
+            return res.status(500).json({
+                error: "Unable to fetch issued books"
+            });
+        }
+
+        db.query(favouritesSql, [userId], (err, favourites) => {
+
+            if (err) {
+                console.log("Favourites Error:", err.message);
+                return res.status(500).json({
+                    error: "Unable to fetch favourites"
+                });
+            }
+
+            res.json({
+                issued: issued,
+                reserved: [],
+                history: [],
+                favourites: favourites
+            });
+
+        });
+    });
+});
+
 app.post("/api/register", async (req, res) => {
     const { name, email, mobile, password } = req.body;
 
