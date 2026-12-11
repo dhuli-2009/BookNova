@@ -661,9 +661,8 @@ $("notificationBtn").onclick = () => {
 // ========================================
 
 $("issuedBtn").onclick = () => {
-    window.location.href = "./profile.html";
+    window.location.href = "./profile.html?open=readingStatistics";
 };
-
 // ========================================
 // DUE BOOKS
 // ========================================
