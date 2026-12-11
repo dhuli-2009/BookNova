@@ -25,9 +25,12 @@ const translations = {
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    // =========================
     // USER DETAILS
+    // =========================
     const user = JSON.parse(sessionStorage.getItem("booknovaUser") || "{}");
     const API = "https://booknova-fvbt.onrender.com";
+
     const userName = document.getElementById("userName");
     const userEmail = document.getElementById("userEmail");
     const userAvatar = document.getElementById("userAvatar");
@@ -39,9 +42,11 @@ document.addEventListener("DOMContentLoaded", function () {
         currentLanguage = "en";
     }
 
+    // =========================
     // PERSONAL DETAILS
     // =========================
     function updatePersonalDetails() {
+
         const t = translations[currentLanguage];
 
         const detailName = document.getElementById("detailName");
@@ -78,6 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         document.querySelectorAll("[data-lang]").forEach(element => {
             const key = element.dataset.lang;
+
             if (t[key]) {
                 element.textContent = t[key];
             }
@@ -85,6 +91,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         document.querySelectorAll("[data-lang-placeholder]").forEach(element => {
             const key = element.dataset.langPlaceholder;
+
             if (t[key]) {
                 element.placeholder = t[key];
             }
@@ -108,9 +115,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // PASSWORD VISIBILITY
     // =========================
     document.querySelectorAll(".toggle-password").forEach(button => {
+
         button.addEventListener("click", function () {
 
             const input = document.getElementById(this.dataset.target);
+
             if (!input) return;
 
             if (input.type === "password") {
@@ -139,15 +148,22 @@ document.addEventListener("DOMContentLoaded", function () {
     ];
 
     function closeModal(id) {
-        const modal = document.getElementById(id);
-        if (modal) modal.classList.remove("show");
-    }
 
-    modalIds.forEach(id => {
         const modal = document.getElementById(id);
 
         if (modal) {
+            modal.classList.remove("show");
+        }
+    }
+
+    modalIds.forEach(id => {
+
+        const modal = document.getElementById(id);
+
+        if (modal) {
+
             modal.addEventListener("click", function (event) {
+
                 if (event.target === modal) {
                     modal.classList.remove("show");
                 }
@@ -158,21 +174,27 @@ document.addEventListener("DOMContentLoaded", function () {
     // =========================
     // READING STATISTICS
     // =========================
-    async function loadReadingStatistics() {
-        console.log("READING STATISTICS FUNCTION STARTED");
+    async function loadReadingStatistics(openModal = false) {
+
         try {
+
             if (!user.email) {
-                alert("Please login first!");
+                console.log("User email not found. Please login.");
                 return;
             }
 
-            // Get User ID
+            // GET USER ID
             const userResponse = await fetch(`${API}/api/user/lookup`, {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ email: user.email })
+
+                body: JSON.stringify({
+                    email: user.email
+                })
             });
 
             const userData = await userResponse.json();
@@ -181,106 +203,167 @@ document.addEventListener("DOMContentLoaded", function () {
                 throw new Error(userData.error || "User not found");
             }
 
-            // Get My Library Data
+            // GET MY LIBRARY DATA
             const response = await fetch(
                 `${API}/api/my-library/${userData.user_id}`
             );
 
             const data = await response.json();
-            console.log("MY LIBRARY API DATA:", data);
-            console.log("USER ID:", userData.user_id);
-            console.log("FAVOURITES DATA:", data.favourites);
 
             if (!response.ok) {
                 throw new Error(data.error || "Failed to load statistics");
             }
 
+            console.log("MY LIBRARY API DATA:", data);
+
+            // GET ARRAYS
             const history = Array.isArray(data.history) ? data.history : [];
             const issued = Array.isArray(data.issued) ? data.issued : [];
             const favourites = Array.isArray(data.favourites) ? data.favourites : [];
 
-            // Actual Database Counts
+            // ACTUAL DATABASE COUNTS
             const booksRead = history.length;
             const currentlyIssued = issued.length;
             const favouriteBooks = favourites.length;
 
-            // Update Profile Statistics
-            document.getElementById("statIssued").textContent = currentlyIssued;
-            document.getElementById("statFavourites").textContent = favouriteBooks;
-            document.getElementById("statBooksRead").textContent = booksRead;
+            const booksIssued = booksRead + currentlyIssued;
 
-// MONTHLY READING GOAL
-const monthlyGoal = 10;
+            // UPDATE PROFILE CARDS
+            const statIssued = document.getElementById("statIssued");
+            const statFavourites = document.getElementById("statFavourites");
+            const statBooksRead = document.getElementById("statBooksRead");
 
-const today = new Date();
+            if (statIssued)
+                statIssued.textContent = currentlyIssued;
 
-const booksReadThisMonth = history.filter(book => {
-    if (!book.read_date) return false;
+            if (statFavourites)
+                statFavourites.textContent = favouriteBooks;
 
-    const readDate = new Date(book.read_date);
+            if (statBooksRead)
+                statBooksRead.textContent = booksRead;
 
-    return (
-        readDate.getMonth() === today.getMonth() &&
-        readDate.getFullYear() === today.getFullYear()
-    );
-}).length;
+            // =========================
+            // MONTHLY READING GOAL
+            // =========================
+            const monthlyGoal = 10;
+            const today = new Date();
 
-const remainingBooks = Math.max(0, monthlyGoal - booksReadThisMonth);
+            const booksReadThisMonth = history.filter(book => {
 
-const monthlyProgress = Math.min(
-    100,
-    Math.round((booksReadThisMonth / monthlyGoal) * 100)
-);
+                if (!book.read_date) return false;
 
-document.getElementById("readingGoalText").textContent =
-    `${booksReadThisMonth} / ${monthlyGoal} Books Completed`;
+                const readDate = new Date(book.read_date);
 
-document.getElementById("remainingBooks").textContent =
-    `${remainingBooks} Books Remaining`;
+                return (
+                    readDate.getMonth() === today.getMonth() &&
+                    readDate.getFullYear() === today.getFullYear()
+                );
 
-document.getElementById("monthlyGoalFill").style.width =
-    monthlyProgress + "%";
+            }).length;
 
-// ACHIEVEMENT
-let achievement = "Start reading to unlock your achievement!";
+            const remainingBooks = Math.max(
+                0,
+                monthlyGoal - booksReadThisMonth
+            );
 
-if (booksReadThisMonth >= 10) {
-    achievement = "🏆 Reading Champion – Monthly Goal Completed!";
-} else if (booksReadThisMonth >= 5) {
-    achievement = "🌟 Book Lover – 5 Books Completed!";
-} else if (booksReadThisMonth >= 1) {
-    achievement = "📖 Active Reader – Keep it up!";
-}
+            const monthlyProgress = Math.min(
+                100,
+                Math.round((booksReadThisMonth / monthlyGoal) * 100)
+            );
 
-document.getElementById("readingAchievement").textContent = achievement;
+            const readingGoalText = document.getElementById("readingGoalText");
+            const remainingBooksElement = document.getElementById("remainingBooks");
+            const monthlyGoalFill = document.getElementById("monthlyGoalFill");
 
+            if (readingGoalText) {
+                readingGoalText.textContent =
+                    `${booksReadThisMonth} / ${monthlyGoal} Books Completed`;
+            }
 
+            if (remainingBooksElement) {
+                remainingBooksElement.textContent =
+                    `${remainingBooks} Books Remaining`;
+            }
+
+            if (monthlyGoalFill) {
+                monthlyGoalFill.style.width = monthlyProgress + "%";
+            }
+
+            // =========================
+            // ACHIEVEMENT
+            // =========================
+            let achievement = "Start reading to unlock your achievement!";
+
+            if (booksReadThisMonth >= 10) {
+                achievement = "🏆 Reading Champion – Monthly Goal Completed!";
+            } else if (booksReadThisMonth >= 5) {
+                achievement = "🌟 Book Lover – 5 Books Completed!";
+            } else if (booksReadThisMonth >= 1) {
+                achievement = "📖 Active Reader – Keep it up!";
+            }
+
+            const readingAchievement =
+                document.getElementById("readingAchievement");
+
+            if (readingAchievement) {
+                readingAchievement.textContent = achievement;
+            }
+
+            // =========================
+            // READING PROGRESS
+            // =========================
             const progress = booksIssued > 0
                 ? Math.round((booksRead / booksIssued) * 100)
                 : 0;
 
-            document.getElementById("totalBooksRead").textContent = booksRead;
-            document.getElementById("currentlyReading").textContent = currentlyReading;
-            document.getElementById("booksIssuedStats").textContent = booksIssued;
-            document.getElementById("readingProgress").textContent = progress + "%";
+            const totalBooksRead = document.getElementById("totalBooksRead");
+            const currentlyReading = document.getElementById("currentlyReading");
+            const booksIssuedStats = document.getElementById("booksIssuedStats");
+            const readingProgress = document.getElementById("readingProgress");
+            const readingProgressFill =
+                document.getElementById("readingProgressFill");
 
-            document.getElementById("readingProgressFill").style.width =
-                progress + "%";
+            if (totalBooksRead)
+                totalBooksRead.textContent = booksRead;
 
-            document.getElementById("readingStatisticsModal").classList.add("show");
+            if (currentlyReading)
+                currentlyReading.textContent = currentlyIssued;
+
+            if (booksIssuedStats)
+                booksIssuedStats.textContent = booksIssued;
+
+            if (readingProgress)
+                readingProgress.textContent = progress + "%";
+
+            if (readingProgressFill)
+                readingProgressFill.style.width = progress + "%";
+
+            // OPEN POPUP ONLY WHEN REQUESTED
+            if (openModal) {
+
+                const statisticsModal =
+                    document.getElementById("readingStatisticsModal");
+
+                if (statisticsModal) {
+                    statisticsModal.classList.add("show");
+                }
+            }
 
         } catch (error) {
+
             console.error("Reading Statistics Error:", error);
             alert(error.message);
         }
-        // LOAD PROFILE STATISTICS AUTOMATICALLY
-        loadReadingStatistics();
     }
+
+    // LOAD PROFILE COUNTS AUTOMATICALLY
+    loadReadingStatistics();
 
     // =========================
     // CLOSE BUTTONS
     // =========================
     const closeButtons = {
+
         closeSettingsModal: "settingsModal",
         closeNotificationsModal: "notificationsModal",
         closeDarkModeModal: "darkModeModal",
@@ -293,11 +376,15 @@ document.getElementById("readingAchievement").textContent = achievement;
     };
 
     Object.keys(closeButtons).forEach(buttonId => {
+
         const button = document.getElementById(buttonId);
 
         if (button) {
+
             button.addEventListener("click", function () {
+
                 closeModal(closeButtons[buttonId]);
+
             });
         }
     });
@@ -305,50 +392,69 @@ document.getElementById("readingAchievement").textContent = achievement;
     // =========================
     // NOTIFICATIONS
     // =========================
-    const notificationToggle = document.getElementById("notificationToggle");
+    const notificationToggle =
+        document.getElementById("notificationToggle");
 
-    const savedNotification = localStorage.getItem("booknovaNotifications");
+    const savedNotification =
+        localStorage.getItem("booknovaNotifications");
 
     if (notificationToggle && savedNotification !== null) {
+
         notificationToggle.checked = savedNotification === "true";
     }
 
     if (notificationToggle) {
+
         notificationToggle.addEventListener("change", function () {
+
             localStorage.setItem("booknovaNotifications", this.checked);
+
         });
     }
 
     // =========================
     // DARK MODE
     // =========================
-    const darkModeToggle = document.getElementById("darkModeToggle");
+    const darkModeToggle =
+        document.getElementById("darkModeToggle");
 
-    const savedDarkMode = localStorage.getItem("booknovaDarkMode");
+    const savedDarkMode =
+        localStorage.getItem("booknovaDarkMode");
 
     if (savedDarkMode === "true") {
+
         document.body.classList.add("dark-mode");
 
-        if (darkModeToggle) darkModeToggle.checked = true;
+        if (darkModeToggle) {
+            darkModeToggle.checked = true;
+        }
     }
 
     if (darkModeToggle) {
+
         darkModeToggle.addEventListener("change", function () {
+
             document.body.classList.toggle("dark-mode", this.checked);
+
             localStorage.setItem("booknovaDarkMode", this.checked);
+
         });
     }
 
     // =========================
     // LANGUAGE SELECT
     // =========================
-    const languageSelect = document.getElementById("languageSelect");
+    const languageSelect =
+        document.getElementById("languageSelect");
 
     if (languageSelect) {
+
         languageSelect.value = currentLanguage;
 
         languageSelect.addEventListener("change", function () {
+
             applyLanguage(this.value);
+
         });
     }
 
@@ -364,6 +470,7 @@ document.getElementById("readingAchievement").textContent = achievement;
             closeModal("settingsModal");
 
             const modalMap = {
+
                 notifications: "notificationsModal",
                 darkmode: "darkModeModal",
                 language: "languageModal",
@@ -372,7 +479,9 @@ document.getElementById("readingAchievement").textContent = achievement;
             };
 
             if (modalMap[setting]) {
-                const targetModal = document.getElementById(modalMap[setting]);
+
+                const targetModal =
+                    document.getElementById(modalMap[setting]);
 
                 if (targetModal) {
                     targetModal.classList.add("show");
@@ -385,44 +494,47 @@ document.getElementById("readingAchievement").textContent = achievement;
     // USER PROFILE
     // =========================
     if (userName) {
+
         userName.textContent =
             user.full_name || user.name || translations[currentLanguage].user;
     }
 
     if (userEmail) {
+
         userEmail.textContent =
             user.email || translations[currentLanguage].notAvailable;
     }
 
-    // Profile Photo
-    
+    // =========================
     // USER PROFILE AVATAR
+    // =========================
     if (userAvatar) {
+
         const displayName = user.full_name || user.name || "User";
-        const firstLetter = displayName.trim().charAt(0).toUpperCase() || "U";
 
-    // Default: Show user's first letter
-    userAvatar.textContent = firstLetter;
+        const firstLetter =
+            displayName.trim().charAt(0).toUpperCase() || "U";
 
-    // Show profile photo if available
-    if (user.photo) {
-        const img = document.createElement("img");
+        userAvatar.textContent = firstLetter;
 
-        img.src = user.photo;
-        img.alt = "Profile Photo";
-        img.className = "profile-photo";
+        if (user.photo) {
 
-        // If photo fails, show first letter
-        img.onerror = function () {
-            this.remove();
-            userAvatar.textContent = firstLetter;
-        };
+            const img = document.createElement("img");
 
-        userAvatar.innerHTML = "";
-        userAvatar.appendChild(img);
+            img.src = user.photo;
+            img.alt = "Profile Photo";
+            img.className = "profile-photo";
+
+            img.onerror = function () {
+
+                this.remove();
+                userAvatar.textContent = firstLetter;
+            };
+
+            userAvatar.innerHTML = "";
+            userAvatar.appendChild(img);
+        }
     }
-}
-
 
     // =========================
     // PROFILE MENU
@@ -437,50 +549,71 @@ document.getElementById("readingAchievement").textContent = achievement;
             switch (action) {
 
                 case "personal":
+
                     updatePersonalDetails();
+
                     document.getElementById("personalModal").classList.add("show");
+
                     break;
 
                 case "password":
+
                     document.getElementById("passwordModal").classList.add("show");
+
                     break;
 
                 case "statistics":
-                    loadReadingStatistics();
+
+                    loadReadingStatistics(true);
+
                     break;
 
                 case "settings":
+
                     document.getElementById("settingsModal").classList.add("show");
+
                     break;
 
                 case "logout":
+
                     if (confirm(t.logoutConfirm)) {
+
                         sessionStorage.removeItem("booknovaUser");
+
                         alert(t.logoutSuccess);
+
                         window.location.href = "index.html";
                     }
+
                     break;
             }
         });
     });
 
-    
     // =========================
     // HEADER SETTINGS BUTTON
     // =========================
-    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsBtn =
+        document.getElementById("settingsBtn");
 
     if (settingsBtn) {
+
         settingsBtn.addEventListener("click", function () {
+
             document.getElementById("settingsModal").classList.add("show");
+
         });
     }
 
-
+    // =========================
     // AUTO OPEN READING STATISTICS FROM HOME PAGE
-    const urlParams = new URLSearchParams(window.location.search);
+    // =========================
+    const urlParams =
+        new URLSearchParams(window.location.search);
 
     if (urlParams.get("open") === "readingStatistics") {
-        loadReadingStatistics();
+
+        loadReadingStatistics(true);
     }
+
 });
