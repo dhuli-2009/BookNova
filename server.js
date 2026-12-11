@@ -69,7 +69,6 @@ app.get("/api/books", (req, res) => {
 
 // GET MY LIBRARY BOOKS
 app.get("/api/my-library/:userId", (req, res) => {
-
     const userId = req.params.userId;
 
     const issuedSql = `
@@ -82,6 +81,16 @@ app.get("/api/my-library/:userId", (req, res) => {
         ORDER BY bi.issue_date DESC
     `;
 
+    const historySql = `
+        SELECT bi.issue_id, bi.issue_date AS read_date,
+               bi.due_date, bi.status, b.*
+        FROM book_issues bi
+        JOIN books b ON bi.book_id = b.book_id
+        WHERE bi.user_id = ?
+        AND bi.status = 'returned'
+        ORDER BY bi.issue_date DESC
+    `;
+
     const favouritesSql = `
         SELECT b.*
         FROM favorites f
@@ -90,7 +99,6 @@ app.get("/api/my-library/:userId", (req, res) => {
     `;
 
     db.query(issuedSql, [userId], (err, issued) => {
-
         if (err) {
             console.log("Issued Books Error:", err.message);
             return res.status(500).json({
@@ -98,22 +106,67 @@ app.get("/api/my-library/:userId", (req, res) => {
             });
         }
 
-        db.query(favouritesSql, [userId], (err, favourites) => {
-
+        db.query(historySql, [userId], (err, history) => {
             if (err) {
-                console.log("Favourites Error:", err.message);
+                console.log("History Error:", err.message);
                 return res.status(500).json({
-                    error: "Unable to fetch favourites"
+                    error: "Unable to fetch history"
                 });
             }
 
-            res.json({
-                issued: issued,
-                reserved: [],
-                history: [],
-                favourites: favourites
-            });
+            db.query(favouritesSql, [userId], (err, favourites) => {
+                if (err) {
+                    console.log("Favourites Error:", err.message);
+                    return res.status(500).json({
+                        error: "Unable to fetch favourites"
+                    });
+                }
 
+                res.json({
+                    issued: issued,
+                    reserved: [],
+                    history: history,
+                    favourites: favourites
+                });
+            });
+        });
+    });
+});
+
+// RETURN BOOK API
+app.post("/api/my-library/return", (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            message: "User ID and Book ID are required"
+        });
+    }
+
+    const sql = `
+        UPDATE book_issues
+        SET status = 'returned'
+        WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'issued'
+    `;
+
+    db.query(sql, [user_id, book_id], (err, result) => {
+        if (err) {
+            console.log("Return Book Error:", err.message);
+            return res.status(500).json({
+                message: "Failed to return book"
+            });
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Issued book not found"
+            });
+        }
+
+        res.json({
+            message: "Book returned successfully!"
         });
     });
 });
