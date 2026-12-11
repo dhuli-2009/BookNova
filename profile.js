@@ -465,13 +465,11 @@ document.getElementById("readingAchievement").textContent = achievement;
         });
     }
 
-});
 
-// AUTO OPEN READING STATISTICS FROM HOME PAGE
-const urlParams = new URLSearchParams(window.location.search);
+    // AUTO OPEN READING STATISTICS FROM HOME PAGE
+    const urlParams = new URLSearchParams(window.location.search);
 
-if (urlParams.get("open") === "readingStatistics") {
-    setTimeout(() => {
+    if (urlParams.get("open") === "readingStatistics") {
         loadReadingStatistics();
-    }, 500);
-}
+    }
+});
