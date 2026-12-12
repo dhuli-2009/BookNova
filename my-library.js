@@ -26,21 +26,26 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // AUTO OPEN RESERVED TAB
-const urlParams = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
 
-if (urlParams.get("tab") === "reserved") {
+    if (urlParams.get("tab") === "reserved") {
 
-    tabs.forEach(t => t.classList.remove("active"));
-    sections.forEach(s => s.classList.remove("active"));
+        tabs.forEach(t => t.classList.remove("active"));
+        sections.forEach(s => s.classList.remove("active"));
 
-    const reservedTab = document.querySelector('[data-tab="reserved"]');
-    const reservedSection = document.getElementById("reservedSection");
+        const reservedTab = document.querySelector(
+            '[data-tab="reserved"]'
+        );
 
-    if (reservedTab && reservedSection) {
-        reservedTab.classList.add("active");
-        reservedSection.classList.add("active");
+        const reservedSection = document.getElementById(
+            "reservedSection"
+        );
+
+        if (reservedTab && reservedSection) {
+            reservedTab.classList.add("active");
+            reservedSection.classList.add("active");
+        }
     }
-}
 
     // GET LOGGED-IN USER
     async function getUserId() {
@@ -92,148 +97,249 @@ if (urlParams.get("tab") === "reserved") {
 
     // FORMAT DATE
     function formatDate(date) {
-        if (!date) return "Not available";
+
+        if (!date) {
+            return "Not available";
+        }
 
         return new Date(date).toLocaleDateString("en-IN");
     }
 
+    // OPEN BOOK PDF
+    function openBookPdf(book) {
+
+        if (!book.pdf_path) {
+            alert("PDF file not available!");
+            return;
+        }
+
+        const path = book.pdf_path
+            .replace(/^\/+/, "")
+            .split("/")
+            .map(part => encodeURIComponent(part))
+            .join("/");
+
+        const pdfUrl = new URL(
+            "/" + path,
+            window.location.origin
+        ).href;
+
+        window.open(
+            pdfUrl,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    }
+
     // BOOK CARD
-    
+    function createBookCard(book, type) {
 
-function createBookCard(book, type) {
+        const card = document.createElement("div");
+        card.className = "library-book-card";
 
-    const card = document.createElement("div");
-    card.className = "library-book-card";
+        const title = safeText(book.title);
+        const author = safeText(book.author || "Unknown Author");
+        const category = safeText(book.category || "General");
 
-    const title = safeText(book.title);
-    const author = safeText(book.author || "Unknown Author");
-    const category = safeText(book.category || "General");
+        const cover = book.cover_image
+            ? `<img src="${safeText(book.cover_image)}" alt="${title}">`
+            : `<span>📚</span>`;
 
-    const cover = book.cover_image
-        ? `<img src="${safeText(book.cover_image)}" alt="${title}">`
-        : `<span>📚</span>`;
+        let details = "";
+        let status = "";
+        let returnButton = "";
 
-    let details = "";
-    let status = "";
-    let returnButton = "";
+        // ISSUED BOOK
+        if (type === "issued") {
 
-    if (type === "issued") {
-        details = `
-            <p class="date-info">📅 Issue Date: ${formatDate(book.issue_date)}</p>
-            <p class="date-info">📅 Due Date: ${formatDate(book.due_date)}</p>
+            details = `
+                <p class="date-info">
+                    📅 Issue Date: ${formatDate(book.issue_date)}
+                </p>
+
+                <p class="date-info">
+                    📅 Due Date: ${formatDate(book.due_date)}
+                </p>
+            `;
+
+            status = `
+                <span class="status-badge remaining">
+                    Currently Issued
+                </span>
+            `;
+
+            returnButton = `
+                <button class="return-book-btn">
+                    ↩ Return Book
+                </button>
+            `;
+        }
+
+        // RESERVED BOOK
+        if (type === "reserved") {
+
+            details = `
+                <p class="date-info">
+                    📅 Reserved: ${formatDate(book.reservation_date)}
+                </p>
+
+                <p class="date-info">
+                    Status: ${safeText(book.reservation_status || "Reserved")}
+                </p>
+            `;
+        }
+
+        // HISTORY
+        if (type === "history") {
+
+            details = `
+                <p class="date-info">
+                    📅 Read Date: ${formatDate(book.read_date)}
+                </p>
+            `;
+        }
+
+        // FAVOURITES
+        if (type === "favourites") {
+
+            details = `
+                <p class="date-info">
+                    Category: ${category}
+                </p>
+
+                <p class="date-info">
+                    ❤️ Favourite Book
+                </p>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="book-cover cover-blue">
+                ${cover}
+            </div>
+
+            <div class="book-info">
+
+                <h3>${title}</h3>
+
+                <p class="book-author">
+                    By ${author}
+                </p>
+
+                ${details}
+
+                ${status}
+
+                ${returnButton}
+
+            </div>
         `;
 
-        status = `<span class="status-badge remaining">Currently Issued</span>`;
+        // OPEN PDF ON COVER OR TITLE CLICK
+        if (type === "issued") {
 
-        returnButton = `
-            <button class="return-book-btn">
-                ↩ Return Book
-            </button>
-        `;
-    }
+            const coverElement = card.querySelector(".book-cover");
+            const titleElement = card.querySelector("h3");
 
-    if (type === "reserved") {
-        details = `
-            <p class="date-info">📅 Reserved: ${formatDate(book.reservation_date)}</p>
-            <p class="date-info">Status: ${safeText(book.reservation_status || "Reserved")}</p>
-        `;
-    }
+            coverElement.style.cursor = "pointer";
+            titleElement.style.cursor = "pointer";
 
-    if (type === "history") {
-        details = `
-            <p class="date-info">📅 Read Date: ${formatDate(book.read_date)}</p>
-        `;
-    }
+            coverElement.title = "Click to Read Book";
+            titleElement.title = "Click to Read Book";
 
-    if (type === "favourites") {
-        details = `
-            <p class="date-info">Category: ${category}</p>
-            <p class="date-info">❤️ Favourite Book</p>
-        `;
-    }
+            coverElement.addEventListener("click", function () {
+                openBookPdf(book);
+            });
 
-    card.innerHTML = `
-        <div class="book-cover cover-blue">
-            ${cover}
-        </div>
+            titleElement.addEventListener("click", function () {
+                openBookPdf(book);
+            });
+        }
 
-        <div class="book-info">
-            <h3>${title}</h3>
-            <p class="book-author">By ${author}</p>
-            ${details}
-            ${status}
-            ${returnButton}
-        </div>
-    `;
+        // RETURN BOOK BUTTON
+        if (type === "issued") {
 
-    // Return Book Button Functionality
-    if (type === "issued") {
-        const returnBtn = card.querySelector(".return-book-btn");
+            const returnBtn = card.querySelector(".return-book-btn");
 
-        returnBtn.addEventListener("click", async function () {
+            returnBtn.addEventListener("click", async function () {
 
-            if (!confirm("Are you sure you want to return this book?")) {
-                return;
-            }
-
-            try {
-                const userId = await getUserId();
-
-                const response = await fetch(
-                    `${API}/api/my-library/return`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            user_id: userId,
-                            book_id: book.book_id
-                        })
-                    }
-                );
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.error || "Return failed");
+                if (!confirm("Are you sure you want to return this book?")) {
+                    return;
                 }
 
-                alert("Book returned successfully! 📚");
+                try {
 
-                loadMyLibrary();
+                    const userId = await getUserId();
 
-            } catch (error) {
-                alert(error.message);
-            }
-        });
+                    const response = await fetch(
+                        `${API}/api/my-library/return`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                user_id: userId,
+                                book_id: book.book_id
+                            })
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.error || "Return failed"
+                        );
+                    }
+
+                    alert("Book returned successfully! 📚");
+
+                    loadMyLibrary();
+
+                } catch (error) {
+
+                    alert(error.message);
+                }
+            });
+        }
+
+        return card;
     }
-
-    return card;
-}
 
     // DISPLAY BOOKS
     function displayBooks(sectionId, books, type, message) {
 
         const section = document.getElementById(sectionId);
 
-        if (!section) return;
+        if (!section) {
+            return;
+        }
 
         section.innerHTML = "";
 
         if (!books || books.length === 0) {
+
             section.innerHTML = `
                 <div class="empty-state">
+
                     <div class="empty-icon">📚</div>
+
                     <h3>${message}</h3>
+
                     <p>Your books will appear here.</p>
+
                 </div>
             `;
+
             return;
         }
 
         books.forEach(book => {
-            section.appendChild(createBookCard(book, type));
+
+            section.appendChild(
+                createBookCard(book, type)
+            );
         });
     }
 
@@ -241,6 +347,7 @@ function createBookCard(book, type) {
     async function loadMyLibrary() {
 
         try {
+
             const userId = await getUserId();
 
             if (!userId) {
@@ -286,19 +393,25 @@ function createBookCard(book, type) {
             );
 
         } catch (error) {
+
             console.error("My Library Error:", error);
 
             document.querySelectorAll(".tab-content").forEach(section => {
+
                 section.innerHTML = `
                     <div class="empty-state">
+
                         <h3>Unable to Load Books</h3>
+
                         <p>${safeText(error.message)}</p>
+
                     </div>
                 `;
             });
         }
     }
 
+    // LOAD LIBRARY
     loadMyLibrary();
 
 });
