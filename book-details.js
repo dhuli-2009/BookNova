@@ -24,9 +24,8 @@ document.getElementById("bookIcon").textContent =
     book.icon;
 
 
-// Issue Book
-
-
+const API = "https://booknova-fvbt.onrender.com";
+// ISSUE BOOK
 async function issueBook() {
     const user = JSON.parse(
         sessionStorage.getItem("booknovaUser") || "{}"
@@ -43,9 +42,9 @@ async function issueBook() {
     }
 
     try {
-        // Get MySQL user ID using email
+        // Get MySQL User ID
         const lookupResponse = await fetch(
-            "http://localhost:3001/api/user/lookup",
+            `${API}/api/user/lookup`,
             {
                 method: "POST",
                 headers: {
@@ -64,9 +63,9 @@ async function issueBook() {
             return;
         }
 
-        // Issue book
+        // Issue Book
         const response = await fetch(
-            "http://localhost:3001/api/my-library/issue",
+            `${API}/api/issue-book`,
             {
                 method: "POST",
                 headers: {
@@ -95,11 +94,8 @@ async function issueBook() {
 }
 
 
-// Add Favourite
-
-
+// ADD FAVOURITE
 async function addFavourite() {
-
     const user = JSON.parse(
         sessionStorage.getItem("booknovaUser") || "{}"
     );
@@ -115,9 +111,8 @@ async function addFavourite() {
     }
 
     try {
-        // Get MySQL User ID
         const lookupResponse = await fetch(
-            "http://localhost:3001/api/user/lookup",
+            `${API}/api/user/lookup`,
             {
                 method: "POST",
                 headers: {
@@ -136,9 +131,8 @@ async function addFavourite() {
             return;
         }
 
-        // Add Favourite to Database
         const response = await fetch(
-            "http://localhost:3001/api/my-library/favourite",
+            `${API}/api/favourite`,
             {
                 method: "POST",
                 headers: {
@@ -165,38 +159,46 @@ async function addFavourite() {
         alert("Server connection failed!");
     }
 }
+
+
 // RESERVE BOOK
+
 async function reserveBook() {
+    const user = JSON.parse(
+        sessionStorage.getItem("booknovaUser") || "{}"
+    );
+
+    if (!user.email) {
+        alert("Please login first!");
+        return;
+    }
+
+    if (!book.book_id) {
+        alert("Book ID not found!");
+        return;
+    }
+
     try {
-        const user = JSON.parse(sessionStorage.getItem("booknovaUser"));
-
-        if (!user || !user.email) {
-            alert("Please login first!");
-            return;
-        }
-
-        if (!book.book_id) {
-            alert("Book ID not found!");
-            return;
-        }
-
-        // Get MySQL User ID
-        const userResponse = await fetch("http://localhost:3001/api/user/lookup", {
+        // Get User ID
+        const lookupResponse = await fetch(`${API}/api/user/lookup`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ email: user.email })
+            body: JSON.stringify({
+                email: user.email
+            })
         });
 
-        const userData = await userResponse.json();
+        const userData = await lookupResponse.json();
 
-        if (!userResponse.ok) {
-            throw new Error(userData.error || "User not found");
+        if (!lookupResponse.ok || !userData.user_id) {
+            alert(userData.error || "User not found!");
+            return;
         }
 
         // Reserve Book
-        const response = await fetch("http://localhost:3001/api/my-library/reserve", {
+        const response = await fetch(`${API}/api/reserve-book`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -210,12 +212,14 @@ async function reserveBook() {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.error || "Reservation failed");
+            alert(result.error || "Unable to reserve book");
+            return;
         }
 
         alert("Book reserved successfully! 📚");
 
     } catch (error) {
-        alert(error.message);
+        console.error("Reserve Book Error:", error);
+        alert("Server connection failed!");
     }
 }

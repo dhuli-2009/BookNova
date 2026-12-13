@@ -155,6 +155,10 @@ const driveBooks = rawBooks.map(([driveId, category, number]) => ({
 // FIREBASE GOOGLE LOGIN USER DETAILS
 // DO NOT CHANGE YOUR LOGIN CODE
 // ========================================
+    
+// ========================================
+// USER NAME AND AVATAR INITIAL
+// ========================================
 
 try {
 
@@ -162,27 +166,36 @@ try {
     sessionStorage.getItem("booknovaUser") || "null"
   );
 
+  const avatar = $("avatar");
+  const userNameElement = $("userName");
+
   if (user) {
 
-    const name = user.name || user.email || "Reader";
+    const name = (
+      user.name ||
+      user.full_name ||
+      user.fullName ||
+      user.email ||
+      "Reader"
+    ).trim();
 
-    $("userName").textContent = name.split(" ")[0];
+    // Display first name in welcome message
+    userNameElement.textContent = name.split(/\s+/)[0];
 
-    if (user.photo) {
+    // Display first letter in avatar
+    const initial = name.charAt(0).toUpperCase();
 
-      const img = document.createElement("img");
+    avatar.textContent = initial;
 
-      img.src = user.photo;
-      img.alt = "Profile photo";
+    // Remove any old profile image
+    avatar.removeAttribute("title");
+    avatar.setAttribute("aria-label", "Profile");
 
-      $("avatar").replaceChildren(img);
+  } else {
 
-    } else {
+    userNameElement.textContent = "Reader";
+    avatar.textContent = "R";
 
-      $("avatar").textContent =
-        name.charAt(0).toUpperCase();
-
-    }
   }
 
 } catch (error) {
@@ -648,9 +661,13 @@ $("notificationBtn").onclick = () => {
 // ========================================
 
 $("issuedBtn").onclick = () => {
-    window.location.href = "./profile.html";
+    window.location.href = "./profile.html?open=readingStatistics";
 };
 
+// MY LIBRARY SHORTCUT
+document.querySelector('[data-action="library"]').addEventListener("click", () => {
+    window.location.href = "my-library.html";
+});
 // ========================================
 // DUE BOOKS
 // ========================================
@@ -699,34 +716,23 @@ document.querySelectorAll(".shortcut").forEach(button => {
 
     }
 
+    
     if (action === "library") {
 
-      mode = "favorites";
-      searchInput.value = "";
+      window.location.href = "my-library.html";
+      return;
 
-      renderBooks();
+  }
 
-      $("booksSection").scrollIntoView({
-        behavior: "smooth"
-      });
-
-      showToast("Showing favourite books.");
-
-    }
 
     if (action === "reserve") {
 
-      showToast(
-        "Reservation needs a library database. You can open PDFs now."
-      );
-
-      $("booksSection").scrollIntoView({
-        behavior: "smooth"
-      });
+    window.location.href = "my-library.html?tab=reserved";
+    return;
 
     }
 
-  };
+    }
 
 });
 

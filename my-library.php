@@ -58,7 +58,7 @@
             <small>Search</small>
         </a>
 
-        <a href="my-library.php" class="nav-item active">
+        <a href="my-library.html" class="nav-item active">
             <span>📖</span>
             <small>My Library</small>
         </a>

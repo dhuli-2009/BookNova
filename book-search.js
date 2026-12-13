@@ -47,7 +47,7 @@ loadUserProfile();
 let allBooks = [];
 let selectedCategory = "All Books";
 
-const API = "http://localhost:3001";
+const API = "https://booknova-fvbt.onrender.com";
 
 const categoryEmojis = {
     "Food & Drinks": "🍹",
