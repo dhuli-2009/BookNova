@@ -264,57 +264,72 @@ app.get("/api/user/:user_id/issued-books", (req, res) => {
     });
 });
 // Add Favourite API
-app.post("/api/favourite", (req, res) => {
+
+app.post("/api/user/lookup", (req, res) => {
+    const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({ error: "Email is required" });
+    }
+
+    db.query(
+        "SELECT user_id FROM users WHERE email = ?",
+        [email],
+        (err, results) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ error: "Database error" });
+            }
+
+            if (results.length === 0) {
+                return res.status(404).json({ error: "User not found" });
+            }
+
+            res.json({ user_id: results[0].user_id });
+        }
+    );
+});
+
+app.post("/api/my-library/favourite", (req, res) => {
     const { user_id, book_id } = req.body;
 
     if (!user_id || !book_id) {
-        return res.status(400).json({
-            message: "User ID and Book ID are required"
-        });
+        return res.status(400).json({ error: "Missing user_id or book_id" });
     }
 
-    // Check if book is already favourite
-    const checkSql = `
-        SELECT favorite_id FROM favorites
-        WHERE user_id = ?
-        AND book_id = ?
-    `;
-
-    db.query(checkSql, [user_id, book_id], (err, result) => {
-
-        if (err) {
-            console.error(err);
-            return res.status(500).json({
-                message: "Database error"
-            });
-        }
-
-        if (result.length > 0) {
-            return res.status(400).json({
-                message: "Book is already in favourites"
-            });
-        }
-
-        // Insert favourite book
-        const sql = `
-            INSERT INTO favorites (user_id, book_id)
-            VALUES (?, ?)
-        `;
-
-        db.query(sql, [user_id, book_id], (err, result) => {
-
+    db.query(
+        "INSERT INTO favorites (user_id, book_id) VALUES (?, ?)",
+        [user_id, book_id],
+        (err) => {
             if (err) {
                 console.error(err);
-                return res.status(500).json({
-                    message: "Failed to add favourite"
-                });
+                return res.status(500).json({ error: "Failed to add favourite" });
             }
 
-            res.json({
-                message: "Added to favourites successfully! ❤️"
-            });
-        });
-    });
+            res.json({ message: "Added to favourites successfully!" });
+        }
+    );
+});
+
+app.delete("/api/my-library/favourite", (req, res) => {
+    const { user_id, book_id } = req.body;
+
+    if (!user_id || !book_id) {
+        return res.status(400).json({ error: "Missing user_id or book_id" });
+    }
+
+    db.query(
+        "DELETE FROM favorites WHERE user_id = ? AND book_id = ?",
+        [user_id, book_id],
+        (err) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ error: "Failed to remove favourite" });
+            }
+
+            res.json({ message: "Favourite removed successfully!" });
+        }
+    );
 });
 
 
