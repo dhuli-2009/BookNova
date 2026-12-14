@@ -33,40 +33,61 @@ async function googleLogin() {
     try {
         button.disabled = true;
         message.style.color = "blue";
-        message.textContent = "Please wait...";
+        message.textContent = "Connecting to Google...";
+
+        provider.setCustomParameters({
+            prompt: "select_account"
+        });
 
         const result = await signInWithPopup(auth, provider);
+
         const user = result.user;
 
-        // Get Firebase unique user ID
-        const uid = user.uid;
-
         sessionStorage.setItem("booknovaUser", JSON.stringify({
-            uid: uid,
+            uid: user.uid,
             name: user.displayName,
             email: user.email,
             photo: user.photoURL
         }));
 
         message.style.color = "green";
-message.textContent = "Google Login Successful!";
+        message.textContent = "Google Login Successful!";
 
-if ("Notification" in window &&
-    Notification.permission === "granted") {
-    new Notification("BookNova", {
-        body: "Successfully Logged In! Welcome to BookNova."
-    });
-}
-
-setTimeout(() => {
-    window.location.href = "./home.html";
-}, 1500);
+        setTimeout(() => {
+            window.location.href = "./home.html";
+        }, 1000);
 
     } catch (error) {
-        console.error("Google Login Error:", error);
+        console.error("Firebase Error Code:", error.code);
+        console.error("Firebase Error Message:", error.message);
 
         message.style.color = "red";
-        message.textContent = error.message;
+
+        switch (error.code) {
+            case "auth/unauthorized-domain":
+                message.textContent =
+                    "This website domain is not authorized in Firebase.";
+                break;
+
+            case "auth/popup-blocked":
+                message.textContent =
+                    "Google popup was blocked. Allow popups in your browser.";
+                break;
+
+            case "auth/popup-closed-by-user":
+                message.textContent =
+                    "Google Login was cancelled.";
+                break;
+
+            case "auth/operation-not-allowed":
+                message.textContent =
+                    "Google Login is not enabled in Firebase.";
+                break;
+
+            default:
+                message.textContent =
+                    "Google Login Failed: " + error.message;
+        }
 
     } finally {
         button.disabled = false;
