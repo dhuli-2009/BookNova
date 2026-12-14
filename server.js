@@ -57,7 +57,6 @@ app.get("/api/login-activity", (req, res) => {
             console.log("Login Activity Error:", err.message);
             return res.status(500).json({ error: err.message });
         }
-
         res.json(results);
     });
 });
@@ -69,7 +68,6 @@ app.get("/api/books", (req, res) => {
             console.log("Books Error:", err.message);
             return res.status(500).json({ error: err.message });
         }
-
         res.json(results);
     });
 });
@@ -147,6 +145,7 @@ app.post("/api/login", async (req, res) => {
 
         try {
             const user = results[0];
+
             const isMatch = await bcrypt.compare(
                 password,
                 user.password_hash
@@ -258,7 +257,7 @@ app.post("/api/issue-book", (req, res) => {
 
         db.query(insertSql, [user_id, book_id], (err, result) => {
             if (err) {
-                console.log("Issue Book Database Error:", err);
+                console.log("Issue Book Database Error:", err.message);
                 return res.status(500).json({
                     error: err.message
                 });
@@ -336,7 +335,7 @@ app.post("/api/favourite", (req, res) => {
 
         db.query(insertSql, [user_id, book_id], (err) => {
             if (err) {
-                console.log("Favourite Insert Error:", err);
+                console.log("Favourite Insert Error:", err.message);
                 return res.status(500).json({
                     error: err.message
                 });
@@ -353,6 +352,13 @@ app.post("/api/favourite", (req, res) => {
 app.get("/api/my-library/:userId", (req, res) => {
     const userId = req.params.userId;
 
+    if (!userId) {
+        return res.status(400).json({
+            error: "User ID is required"
+        });
+    }
+
+    // ISSUED BOOKS
     const issuedSql = `
         SELECT bi.issue_id, bi.issue_date, bi.due_date,
                bi.status, b.*
@@ -363,6 +369,19 @@ app.get("/api/my-library/:userId", (req, res) => {
         ORDER BY bi.issue_date DESC
     `;
 
+    // RESERVED BOOKS
+    const reservedSql = `
+        SELECT br.reservation_id,
+               br.reservation_date,
+               br.status, b.*
+        FROM book_reservations br
+        JOIN books b ON br.book_id = b.book_id
+        WHERE br.user_id = ?
+        AND br.status = 'Reserved'
+        ORDER BY br.reservation_date DESC
+    `;
+
+    // RETURNED BOOKS / HISTORY
     const historySql = `
         SELECT bi.issue_id, bi.issue_date AS read_date,
                bi.due_date, bi.status, b.*
@@ -373,6 +392,7 @@ app.get("/api/my-library/:userId", (req, res) => {
         ORDER BY bi.issue_date DESC
     `;
 
+    // FAVOURITE BOOKS
     const favouritesSql = `
         SELECT b.*
         FROM favorites f
@@ -386,23 +406,30 @@ app.get("/api/my-library/:userId", (req, res) => {
             return res.status(500).json({ error: err.message });
         }
 
-        db.query(historySql, [userId], (err, history) => {
+        db.query(reservedSql, [userId], (err, reserved) => {
             if (err) {
-                console.log("History Error:", err.message);
+                console.log("Reserved Books Error:", err.message);
                 return res.status(500).json({ error: err.message });
             }
 
-            db.query(favouritesSql, [userId], (err, favourites) => {
+            db.query(historySql, [userId], (err, history) => {
                 if (err) {
-                    console.log("Favourites Error:", err.message);
+                    console.log("History Error:", err.message);
                     return res.status(500).json({ error: err.message });
                 }
 
-                res.json({
-                    issued: issued,
-                    reserved: [],
-                    history: history,
-                    favourites: favourites
+                db.query(favouritesSql, [userId], (err, favourites) => {
+                    if (err) {
+                        console.log("Favourites Error:", err.message);
+                        return res.status(500).json({ error: err.message });
+                    }
+
+                    res.json({
+                        issued: issued,
+                        reserved: reserved,
+                        history: history,
+                        favourites: favourites
+                    });
                 });
             });
         });
@@ -447,7 +474,6 @@ app.post("/api/my-library/return", (req, res) => {
     });
 });
 
-
 // RESERVE BOOK API
 app.post("/api/reserve-book", (req, res) => {
     const { user_id, book_id } = req.body;
@@ -458,7 +484,6 @@ app.post("/api/reserve-book", (req, res) => {
         });
     }
 
-    // Check existing reservation
     const checkSql = `
         SELECT reservation_id
         FROM book_reservations
@@ -481,7 +506,6 @@ app.post("/api/reserve-book", (req, res) => {
             });
         }
 
-        // Insert reservation
         const insertSql = `
             INSERT INTO book_reservations
             (user_id, book_id, status)
@@ -503,7 +527,6 @@ app.post("/api/reserve-book", (req, res) => {
         });
     });
 });
-
 
 // START SERVER
 app.listen(PORT, () => {
