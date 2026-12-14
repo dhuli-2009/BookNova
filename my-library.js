@@ -134,39 +134,26 @@ document.addEventListener("DOMContentLoaded", () => {
         activateTab(requestedTab);
     }
 
-    // OPEN BOOK PDF
-    function openBookPdf(book) {
-        const pdfPath = String(book.pdf_path || "").trim();
+    
+// OPEN BOOK PDF
+function openBookPdf(book) {
 
-        if (!pdfPath) {
-            alert("PDF file not available!");
-            return;
-        }
-
-        let pdfUrl;
-
-        if (/^https?:\/\//i.test(pdfPath)) {
-            pdfUrl = pdfPath;
-        } else {
-            const cleanPath = pdfPath
-                .replace(/\\/g, "/")
-                .replace(/^\/+/, "")
-                .split("/")
-                .map(part => encodeURIComponent(part))
-                .join("/");
-
-            pdfUrl = `${API}/${cleanPath}`;
-        }
-
-        const newWindow = window.open(pdfUrl, "_blank");
-
-        if (!newWindow) {
-            alert("Please allow pop-ups to open the PDF.");
-            return;
-        }
-
-        newWindow.opener = null;
+    if (!book.pdf_path) {
+        alert("PDF file not available!");
+        return;
     }
+
+    const path = book.pdf_path
+        .replace(/^\/+/, "")
+        .split("/")
+        .map(part => encodeURIComponent(part))
+        .join("/");
+
+    // PDF Render backend par thi open thase
+    const pdfUrl = `${API}/${path}`;
+
+    window.open(pdfUrl, "_blank");
+}
 
     // CREATE BOOK CARD
     function createBookCard(book, type) {
