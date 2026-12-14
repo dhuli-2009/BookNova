@@ -1,5 +1,6 @@
-const fs=require("fs");
-const path=require("path");
+
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const mysql = require("mysql2");
 const bcrypt = require("bcrypt");
@@ -8,12 +9,27 @@ require("dotenv").config();
 
 const app = express();
 
+const path = require("path");
+const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+// Serve PDF books from the books folder
+app.use(
+  "/books",
+  express.static(path.join(__dirname, "books"))
+);
+
+
+// HOME API
 app.get("/", (req, res) => {
     res.send("BookNova Backend is Running!");
 });
+
+// DATABASE CONNECTION
+const caPath = fs.existsSync("/etc/secrets/ca.pem")
+    ? "/etc/secrets/ca.pem"
+    : path.join(__dirname, "ca.pem");
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
@@ -22,14 +38,11 @@ const db = mysql.createConnection({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     ssl: {
-    ca: fs.readFileSync(
-    fs.existsSync("/etc/secrets/ca.pem")
-        ? "/etc/secrets/ca.pem"
-        : path.join(__dirname, "ca.pem")
-    ),
-    rejectUnauthorized: true
-}
+        ca: fs.readFileSync(caPath),
+        rejectUnauthorized: true
+    }
 });
+
 db.connect((err) => {
     if (err) {
         console.log("Database connection failed:", err.message);
@@ -38,6 +51,7 @@ db.connect((err) => {
     console.log("MySQL Database Connected!");
 });
 
+// LOGIN ACTIVITY
 app.get("/api/login-activity", (req, res) => {
     const sql = `
         SELECT users.full_name, login_activity.logged_in_at
@@ -48,23 +62,25 @@ app.get("/api/login-activity", (req, res) => {
 
     db.query(sql, (err, results) => {
         if (err) {
-            return res.status(500).json({
-                message: "Unable to fetch login activity"
-            });
+            console.log("Login Activity Error:", err.message);
+            return res.status(500).json({ error: err.message });
         }
-
         res.json(results);
     });
 });
 
+// GET ALL BOOKS
 app.get("/api/books", (req, res) => {
     db.query("SELECT * FROM books", (err, results) => {
         if (err) {
-            return res.status(500).json({ error: "Unable to fetch books" });
+            console.log("Books Error:", err.message);
+            return res.status(500).json({ error: err.message });
         }
         res.json(results);
     });
 });
+
+// USER REGISTRATION
 app.post("/api/register", async (req, res) => {
     const { name, email, mobile, password } = req.body;
 
@@ -77,40 +93,40 @@ app.post("/api/register", async (req, res) => {
     try {
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const sql = `INSERT INTO users
-        (full_name, email, password_hash, phone, role, created_at)
-        VALUES (?, ?, ?, ?, 'user', NOW())`;
+        const sql = `
+            INSERT INTO users
+            (full_name, email, password_hash, phone, role, created_at)
+            VALUES (?, ?, ?, ?, 'user', NOW())
+        `;
 
-        db.query(
-            sql,
-            [name, email, hashedPassword, mobile],
-            (err, result) => {
-                if (err) {
-                    if (err.code === "ER_DUP_ENTRY") {
-                        return res.status(409).json({
-                            message: "Email already registered"
-                        });
-                    }
+        db.query(sql, [name, email, hashedPassword, mobile], (err) => {
+            if (err) {
+                console.log("Registration Error:", err.message);
 
-                    return res.status(500).json({
-                        message: "Registration failed"
+                if (err.code === "ER_DUP_ENTRY") {
+                    return res.status(409).json({
+                        message: "Email already registered"
                     });
                 }
 
-                res.status(201).json({
-                    message: "Registration successful"
+                return res.status(500).json({
+                    message: err.message
                 });
             }
-        );
-    } catch (error) {
-        res.status(500).json({
-            message: "Server error"
+
+            res.status(201).json({
+                message: "Registration successful"
+            });
         });
+
+    } catch (error) {
+        console.log("Registration Server Error:", error.message);
+        res.status(500).json({ message: error.message });
     }
 });
-const PORT = process.env.PORT||3000;
 
-app.post("/api/login", async(req, res) => {
+// USER LOGIN
+app.post("/api/login", async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -121,13 +137,12 @@ app.post("/api/login", async(req, res) => {
 
     const sql = "SELECT * FROM users WHERE email = ?";
 
-    db.query(sql, [email],async (err, results) => {
+    db.query(sql, [email], async (err, results) => {
         if (err) {
-             console.log("Login Database Error:", err.message);
-
-             return res.status(500).json({
-                message: "Login failed"
-             });
+            console.log("Login Database Error:", err.message);
+            return res.status(500).json({
+                message: err.message
+            });
         }
 
         if (results.length === 0) {
@@ -136,115 +151,141 @@ app.post("/api/login", async(req, res) => {
             });
         }
 
-        const user = results[0];
-        console.log("User found:", results.length);
-        console.log("Password hash exists:", !!user.password_hash);
-        const isMatch = await bcrypt.compare(password, user.password_hash);
+        try {
+            const user = results[0];
 
-        if (!isMatch) {
-            return res.status(401).json({
-                message: "Invalid email or password"
+            const isMatch = await bcrypt.compare(
+                password,
+                user.password_hash
+            );
+
+            if (!isMatch) {
+                return res.status(401).json({
+                    message: "Invalid email or password"
+                });
+            }
+
+            db.query(
+                "INSERT INTO login_activity (user_id) VALUES (?)",
+                [user.user_id],
+                (err) => {
+                    if (err) {
+                        console.log("Login Activity Insert Error:", err.message);
+                    }
+                }
+            );
+
+            res.json({
+                message: "Login successful",
+                user: {
+                    user_id: user.user_id,
+                    full_name: user.full_name,
+                    email: user.email,
+                    role: user.role
+                }
+            });
+
+        } catch (error) {
+            console.log("Login Server Error:", error.message);
+            res.status(500).json({ message: error.message });
+        }
+    });
+});
+
+// GET USER ID BY EMAIL
+app.post("/api/user/lookup", (req, res) => {
+    const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({
+            error: "Email is required"
+        });
+    }
+
+    const sql = "SELECT user_id FROM users WHERE email = ?";
+
+    db.query(sql, [email], (err, results) => {
+        if (err) {
+            console.log("User Lookup Error:", err.message);
+            return res.status(500).json({
+                error: err.message
             });
         }
-        db.query(
-        "INSERT INTO login_activity (user_id) VALUES (?)",
-        [user.user_id],
-        (err) => {
-        if (err) {
-            console.log("Login activity error:", err.message);
+
+        if (results.length === 0) {
+            return res.status(404).json({
+                error: "User not found"
+            });
         }
-    }
-);
 
         res.json({
-            message: "Login successful",
-            user: {
-                user_id: user.user_id,
-                full_name: user.full_name,
-                email: user.email,
-                role: user.role
-            }
+            user_id: results[0].user_id
         });
     });
 });
-// Issue Book API
+
+// ISSUE BOOK API
 app.post("/api/issue-book", (req, res) => {
     const { user_id, book_id } = req.body;
 
     if (!user_id || !book_id) {
         return res.status(400).json({
-            message: "User ID and Book ID are required"
+            error: "User ID and Book ID are required"
         });
     }
 
-    // Check if book is already issued
     const checkSql = `
-        SELECT issue_id FROM book_issues
+        SELECT issue_id
+        FROM book_issues
         WHERE user_id = ?
         AND book_id = ?
         AND status = 'issued'
     `;
 
-    db.query(checkSql, [user_id, book_id], (err, result) => {
-
+    db.query(checkSql, [user_id, book_id], (err, results) => {
         if (err) {
-            console.error(err);
+            console.log("Issue Check Error:", err.message);
             return res.status(500).json({
-                message: "Database error"
+                error: err.message
             });
         }
 
-        if (result.length > 0) {
+        if (results.length > 0) {
             return res.status(400).json({
-                message: "Book is already issued"
+                error: "Book is already issued"
             });
         }
 
-        // Insert book issue record
-        const sql = `
+        const insertSql = `
             INSERT INTO book_issues
             (user_id, book_id, issue_date, due_date, status)
-            VALUES (
-                ?, ?,
-                CURDATE(),
-                DATE_ADD(CURDATE(), INTERVAL 14 DAY),
-                'issued'
-            )
+            VALUES (?, ?, CURDATE(),
+            DATE_ADD(CURDATE(), INTERVAL 14 DAY), 'issued')
         `;
 
-        db.query(sql, [user_id, book_id], (err, result) => {
-
+        db.query(insertSql, [user_id, book_id], (err, result) => {
             if (err) {
-                console.error(err);
+                console.log("Issue Book Database Error:", err.message);
                 return res.status(500).json({
-                    message: "Failed to issue book"
+                    error: err.message
                 });
             }
 
             res.json({
-                message: "Book issued successfully!"
+                message: "Book issued successfully!",
+                issue_id: result.insertId
             });
         });
     });
 });
 
-// Get Currently Issued Books for a User
+// GET CURRENTLY ISSUED BOOKS
 app.get("/api/user/:user_id/issued-books", (req, res) => {
-    const { user_id } = req.params;
-
-    if (!user_id) {
-        return res.status(400).json({
-            message: "User ID is required"
-        });
-    }
+    const user_id = req.params.user_id;
 
     const sql = `
-        SELECT
-            bi.issue_id,
-            bi.issue_date,
-            bi.due_date,
-            bi.status,
-            b.*
+        SELECT bi.issue_id, bi.issue_date, bi.due_date,
+               bi.status, b.*
         FROM book_issues bi
         JOIN books b ON bi.book_id = b.book_id
         WHERE bi.user_id = ?
@@ -254,85 +295,248 @@ app.get("/api/user/:user_id/issued-books", (req, res) => {
 
     db.query(sql, [user_id], (err, results) => {
         if (err) {
-            console.error("Issued Books Error:", err.message);
+            console.log("Issued Books Error:", err.message);
             return res.status(500).json({
-                message: "Unable to fetch issued books"
+                error: err.message
             });
         }
 
         res.json(results);
     });
 });
-// Add Favourite API
 
-app.post("/api/user/lookup", (req, res) => {
-    const { email } = req.body;
-
-    if (!email) {
-        return res.status(400).json({ error: "Email is required" });
-    }
-
-    db.query(
-        "SELECT user_id FROM users WHERE email = ?",
-        [email],
-        (err, results) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ error: "Database error" });
-            }
-
-            if (results.length === 0) {
-                return res.status(404).json({ error: "User not found" });
-            }
-
-            res.json({ user_id: results[0].user_id });
-        }
-    );
-});
-
-app.post("/api/my-library/favourite", (req, res) => {
+// ADD FAVOURITE API
+app.post("/api/favourite", (req, res) => {
     const { user_id, book_id } = req.body;
 
     if (!user_id || !book_id) {
-        return res.status(400).json({ error: "Missing user_id or book_id" });
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
     }
 
-    db.query(
-        "INSERT INTO favorites (user_id, book_id) VALUES (?, ?)",
-        [user_id, book_id],
-        (err) => {
+    const checkSql = `
+        SELECT favorite_id
+        FROM favorites
+        WHERE user_id = ?
+        AND book_id = ?
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, results) => {
+        if (err) {
+            console.log("Favourite Check Error:", err.message);
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        if (results.length > 0) {
+            return res.status(400).json({
+                error: "Book is already in favourites"
+            });
+        }
+
+        const insertSql = `
+            INSERT INTO favorites (user_id, book_id)
+            VALUES (?, ?)
+        `;
+
+        db.query(insertSql, [user_id, book_id], (err) => {
             if (err) {
-                console.error(err);
-                return res.status(500).json({ error: "Failed to add favourite" });
+                console.log("Favourite Insert Error:", err.message);
+                return res.status(500).json({
+                    error: err.message
+                });
             }
 
-            res.json({ message: "Added to favourites successfully!" });
-        }
-    );
+            res.json({
+                message: "Added to favourites successfully!"
+            });
+        });
+    });
 });
 
-app.delete("/api/my-library/favourite", (req, res) => {
+// GET MY LIBRARY
+app.get("/api/my-library/:userId", (req, res) => {
+    const userId = req.params.userId;
+
+    if (!userId) {
+        return res.status(400).json({
+            error: "User ID is required"
+        });
+    }
+
+    // ISSUED BOOKS
+    const issuedSql = `
+        SELECT bi.issue_id, bi.issue_date, bi.due_date,
+               bi.status, b.*
+        FROM book_issues bi
+        JOIN books b ON bi.book_id = b.book_id
+        WHERE bi.user_id = ?
+        AND bi.status = 'issued'
+        ORDER BY bi.issue_date DESC
+    `;
+
+    // RESERVED BOOKS
+    const reservedSql = `
+        SELECT br.reservation_id,
+               br.reservation_date,
+               br.status, b.*
+        FROM book_reservations br
+        JOIN books b ON br.book_id = b.book_id
+        WHERE br.user_id = ?
+        AND br.status = 'Reserved'
+        ORDER BY br.reservation_date DESC
+    `;
+
+    // RETURNED BOOKS / HISTORY
+    const historySql = `
+        SELECT bi.issue_id, bi.issue_date AS read_date,
+               bi.due_date, bi.status, b.*
+        FROM book_issues bi
+        JOIN books b ON bi.book_id = b.book_id
+        WHERE bi.user_id = ?
+        AND bi.status = 'returned'
+        ORDER BY bi.issue_date DESC
+    `;
+
+    // FAVOURITE BOOKS
+    const favouritesSql = `
+        SELECT b.*
+        FROM favorites f
+        JOIN books b ON f.book_id = b.book_id
+        WHERE f.user_id = ?
+    `;
+
+    db.query(issuedSql, [userId], (err, issued) => {
+        if (err) {
+            console.log("Issued Books Error:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+
+        db.query(reservedSql, [userId], (err, reserved) => {
+            if (err) {
+                console.log("Reserved Books Error:", err.message);
+                return res.status(500).json({ error: err.message });
+            }
+
+            db.query(historySql, [userId], (err, history) => {
+                if (err) {
+                    console.log("History Error:", err.message);
+                    return res.status(500).json({ error: err.message });
+                }
+
+                db.query(favouritesSql, [userId], (err, favourites) => {
+                    if (err) {
+                        console.log("Favourites Error:", err.message);
+                        return res.status(500).json({ error: err.message });
+                    }
+
+                    res.json({
+                        issued: issued,
+                        reserved: reserved,
+                        history: history,
+                        favourites: favourites
+                    });
+                });
+            });
+        });
+    });
+});
+
+// RETURN BOOK API
+app.post("/api/my-library/return", (req, res) => {
     const { user_id, book_id } = req.body;
 
     if (!user_id || !book_id) {
-        return res.status(400).json({ error: "Missing user_id or book_id" });
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
     }
 
-    db.query(
-        "DELETE FROM favorites WHERE user_id = ? AND book_id = ?",
-        [user_id, book_id],
-        (err) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ error: "Failed to remove favourite" });
-            }
+    const sql = `
+        UPDATE book_issues
+        SET status = 'returned'
+        WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'issued'
+    `;
 
-            res.json({ message: "Favourite removed successfully!" });
+    db.query(sql, [user_id, book_id], (err, result) => {
+        if (err) {
+            console.log("Return Book Error:", err.message);
+            return res.status(500).json({
+                error: err.message
+            });
         }
-    );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "Issued book not found"
+            });
+        }
+
+        res.json({
+            message: "Book returned successfully!"
+        });
+    });
 });
 
+// RESERVE BOOK API
+app.post("/api/reserve-book", (req, res) => {
+    const { user_id, book_id } = req.body;
 
+    if (!user_id || !book_id) {
+        return res.status(400).json({
+            error: "User ID and Book ID are required"
+        });
+    }
+
+    const checkSql = `
+        SELECT reservation_id
+        FROM book_reservations
+        WHERE user_id = ?
+        AND book_id = ?
+        AND status = 'Reserved'
+    `;
+
+    db.query(checkSql, [user_id, book_id], (err, results) => {
+        if (err) {
+            console.log("Reservation Check Error:", err.message);
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        if (results.length > 0) {
+            return res.status(400).json({
+                error: "Book is already reserved!"
+            });
+        }
+
+        const insertSql = `
+            INSERT INTO book_reservations
+            (user_id, book_id, status)
+            VALUES (?, ?, 'Reserved')
+        `;
+
+        db.query(insertSql, [user_id, book_id], (err, result) => {
+            if (err) {
+                console.log("Reservation Insert Error:", err.message);
+                return res.status(500).json({
+                    error: err.message
+                });
+            }
+
+            res.json({
+                message: "Book reserved successfully!",
+                reservation_id: result.insertId
+            });
+        });
+    });
+});
+
+// START SERVER
 app.listen(PORT, () => {
-    console.log(`BookNova server running on http://localhost:${PORT}`);
-}); 
+    console.log(`BookNova server running on port ${PORT}`);
+});
