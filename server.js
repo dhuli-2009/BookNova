@@ -8,10 +8,18 @@ const cors = require("cors");
 require("dotenv").config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
+const path = require("path");
+const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
+
+// Serve PDF books from the books folder
+app.use(
+  "/books",
+  express.static(path.join(__dirname, "books"))
+);
+
 
 // HOME API
 app.get("/", (req, res) => {
