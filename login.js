@@ -2,15 +2,14 @@
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-<<<<<<< HEAD
-
-=======
 import {
     getAuth,
     GoogleAuthProvider,
-    signInWithPopup
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
->>>>>>> f4d87200c4a19a70a8764c52502d17da0b540224
+    signInWithPopup,
+    signInWithCredential
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
 // BookNova Firebase Configuration
 const firebaseConfig = {
     apiKey: "AIzaSyB9Fxj1dX1pHNRQbYNI6fIm4aTOC2Qe6hA",
@@ -27,33 +26,24 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
-<<<<<<< HEAD
 // Native Android Google Login Callback
 window.bookNovaNativeGoogleLogin = async function(idToken) {
-=======
-// Google Login
-async function googleLogin() {
-
-    if (window.BookNovaAndroid) {
-        window.BookNovaAndroid.startGoogleLogin();
-        return;
-    }
-
->>>>>>> f4d87200c4a19a70a8764c52502d17da0b540224
     const message = document.getElementById("message");
     const button = document.getElementById("googleBtn");
+
     try {
         const credential = GoogleAuthProvider.credential(idToken);
-
         const result = await signInWithCredential(auth, credential);
         const user = result.user;
 
-        sessionStorage.setItem("booknovaUser", JSON.stringify({
+        const userData = {
             uid: user.uid,
             name: user.displayName,
             email: user.email,
             photo: user.photoURL
-        }));
+        };
+
+        sessionStorage.setItem("booknovaUser", JSON.stringify(userData));
 
         message.style.color = "green";
         message.textContent = "Google Login Successful!";
@@ -64,10 +54,8 @@ async function googleLogin() {
 
     } catch (error) {
         console.error("Native Google Login Error:", error);
-
         message.style.color = "red";
         message.textContent = "Google Login Failed: " + error.message;
-
     } finally {
         button.disabled = false;
     }
@@ -75,24 +63,21 @@ async function googleLogin() {
 
 // Google Login
 async function googleLogin() {
-    async function googleLogin() {
-
     const message = document.getElementById("message");
     const button = document.getElementById("googleBtn");
-
     if (
         window.BookNovaAndroid &&
         typeof window.BookNovaAndroid.startGoogleLogin === "function"
     ) {
+   
         button.disabled = true;
         message.style.color = "blue";
         message.textContent = "Connecting to Google...";
+
         window.BookNovaAndroid.startGoogleLogin();
         return;
     }
 
-    try {
-        button.disabled = true;
     try {
         button.disabled = true;
         message.style.color = "blue";
@@ -225,44 +210,3 @@ setTimeout(() => {
         message.textContent = error.message;
     }
 }
-window.bookNovaNativeGoogleLogin = async function(idToken) {
-
-    const message = document.getElementById("message");
-    const button = document.getElementById("googleBtn");
-
-    try {
-        const credential = GoogleAuthProvider.credential(idToken);
-
-        const result = await signInWithCredential(auth, credential);
-
-        const user = result.user;
-
-        const userData = {
-            uid: user.uid,
-            name: user.displayName,
-            email: user.email,
-            photo: user.photoURL
-        };
-
-        sessionStorage.setItem("booknovaUser", JSON.stringify(userData));
-        localStorage.setItem("booknovaUser", JSON.stringify(userData));
-
-        message.style.color = "green";
-        message.textContent = "Google Login Successful!";
-
-        button.disabled = false;
-
-        setTimeout(() => {
-            window.location.href = "./home.html";
-        }, 1000);
-
-    } catch (error) {
-
-        console.error("Native Google Login Error:", error);
-
-        message.style.color = "red";
-        message.textContent = error.message;
-
-        button.disabled = false;
-    }
-};
