@@ -2,12 +2,6 @@
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup
-} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // BookNova Firebase Configuration
 const firebaseConfig = {
@@ -25,11 +19,62 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
-// Google Login
-async function googleLogin() {
+// Native Android Google Login Callback
+window.bookNovaNativeGoogleLogin = async function(idToken) {
     const message = document.getElementById("message");
     const button = document.getElementById("googleBtn");
 
+    try {
+        const credential = GoogleAuthProvider.credential(idToken);
+
+        const result = await signInWithCredential(auth, credential);
+        const user = result.user;
+
+        sessionStorage.setItem("booknovaUser", JSON.stringify({
+            uid: user.uid,
+            name: user.displayName,
+            email: user.email,
+            photo: user.photoURL
+        }));
+
+        message.style.color = "green";
+        message.textContent = "Google Login Successful!";
+
+        setTimeout(() => {
+            window.location.href = "./home.html";
+        }, 1000);
+
+    } catch (error) {
+        console.error("Native Google Login Error:", error);
+
+        message.style.color = "red";
+        message.textContent = "Google Login Failed: " + error.message;
+
+    } finally {
+        button.disabled = false;
+    }
+};
+
+// Google Login
+async function googleLogin() {
+    async function googleLogin() {
+
+    const message = document.getElementById("message");
+    const button = document.getElementById("googleBtn");
+
+    if (
+        window.BookNovaAndroid &&
+        typeof window.BookNovaAndroid.startGoogleLogin === "function"
+    ) {
+        button.disabled = true;
+        message.style.color = "blue";
+        message.textContent = "Connecting to Google...";
+        window.BookNovaAndroid.startGoogleLogin();
+        return;
+    }
+
+    try {
+        button.disabled = true;
     try {
         button.disabled = true;
         message.style.color = "blue";
